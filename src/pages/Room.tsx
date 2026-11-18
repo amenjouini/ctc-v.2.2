@@ -8,7 +8,7 @@ import { Cheer, Critters } from "@/components/Critters";
 import { Ledger } from "@/components/GuessRow";
 import { Keypad } from "@/components/Keypad";
 import { Masthead, RoomBadge, Toast } from "@/components/Chrome";
-import { Modal, QuitButton } from "@/components/Rail";
+import { Celebrate, Modal, QuitButton } from "@/components/Rail";
 import { ChatIcon, ChatPanel } from "@/components/Chat";
 import { Reels } from "@/components/Reels";
 import { useDraft, useGameKeys } from "@/hooks/useDraft";
@@ -346,7 +346,7 @@ export function Room({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
                   <Reels slots={draft.slots} active={draft.slot} locked={!canCompose} onFocusSlot={draft.setSlot} />
                 </div>
                 <Keypad
-                  isBlocked={draft.isBlocked} ruledOut={ruledOut} disabled={!canCompose}
+                  isBlocked={draft.isBlocked} ruledOut={ruledOut} used={draft.used} disabled={!canCompose}
                   canErase={draft.used.length > 0} canSubmit={canFire}
                   submitLabel={pending ? t("sending") : settingSecret ? t("lock_in") : myTurn || phase !== "play" ? t("fire") : t("their_turn")}
                   onPlace={draft.place} onErase={draft.erase} onSubmit={submit}
@@ -410,7 +410,7 @@ export function Room({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
       </Modal>
 
       <Modal open={Boolean(view && phase === "over" && !reviewing)} tone="result" labelledBy="over-title"
-        onClose={() => setReviewing(true)}>
+        onClose={() => setReviewing(true)} decor={view?.outcome === "win" ? <Celebrate /> : undefined}>
         {view && <ResultCard view={view} theme={theme} onRematch={r.rematch} onReview={() => setReviewing(true)} onLeave={r.leave} />}
       </Modal>
     </div>
@@ -433,9 +433,10 @@ function ResultCard({ view, theme, onRematch, onReview, onLeave }: {
       : t("rematch");
 
   return (
-    <div className="relative text-center">
+    <div className="result-card text-center">
+      {view.outcome === "win" && <span className="rays" aria-hidden="true" />}
       {view.outcome === "win" && <Cheer theme={theme} />}
-      <h2 className="title mb-3" style={{ fontSize: 24 }} id="over-title">
+      <h2 className="title result-title mb-3" style={{ fontSize: 24 }} id="over-title">
         {view.outcome === "win" ? t("you_win") : t("name_wins", { name: them })}
       </h2>
       <p className="copy" style={{ color: "var(--paper-4)" }}>
@@ -447,8 +448,8 @@ function ResultCard({ view, theme, onRematch, onReview, onLeave }: {
       {theirCode && (
         <>
           <p className="copy mt-4" style={{ fontSize: 15, color: "var(--paper-3)" }}>{t("their_code_was")}</p>
-          <div className="my-3 flex justify-center gap-2">
-            {theirCode.map((d, i) => <span key={i} className="digit is-gold">{d}</span>)}
+          <div className="code-reveal my-3">
+            {theirCode.map((d, i) => <span key={i} className="digit is-gold" style={{ "--i": i } as React.CSSProperties}>{d}</span>)}
           </div>
         </>
       )}

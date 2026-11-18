@@ -10,9 +10,10 @@ interface Props {
 }
 
 /**
- * The composer. The digit is plain text, always — an earlier build scrolled
- * a strip of digits into view and the value became invisible whenever the
- * transform was wrong. Visibility must never depend on an animation.
+ * The composer: four dial windows. The digit is plain text, always — an
+ * earlier build scrolled a strip of digits into view and the value became
+ * invisible whenever the transform was wrong. Visibility must never depend
+ * on an animation; the drop-in below only ever starts from a visible spot.
  */
 export function Reels({ slots, active, locked, onFocusSlot }: Props) {
   const t = useT();
@@ -24,7 +25,7 @@ export function Reels({ slots, active, locked, onFocusSlot }: Props) {
           <button
             key={i}
             type="button"
-            className="reel"
+            className={`reel ${value ? "is-filled" : ""}`}
             aria-current={!locked && i === active ? "true" : "false"}
             aria-label={value ? t("slot_filled", { n: i + 1, d: value }) : t("slot_empty", { n: i + 1 })}
             onClick={() => onFocusSlot?.(i)}
@@ -33,9 +34,9 @@ export function Reels({ slots, active, locked, onFocusSlot }: Props) {
             <motion.span
               key={value || "empty"}
               className="reel-face"
-              initial={value ? { y: "48%", opacity: 0 } : false}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              initial={value ? { y: "-55%", opacity: 0.2, scale: 1.25 } : false}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 700, damping: 24, mass: 0.6 }}
             >
               {value}
             </motion.span>

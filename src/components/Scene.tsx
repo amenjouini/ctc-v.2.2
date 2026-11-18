@@ -1,419 +1,791 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Theme } from "@/hooks/useTheme";
 
-/** Nine sky bands with eight dithered seams — the dither is what stops
- *  a banded gradient from looking like flat stripes. */
-const SEAMS = [
-  ["d01", 0, 1], ["d12", 1, 2], ["d23", 2, 3], ["d34", 3, 4],
-  ["d45", 4, 5], ["d56", 5, 6], ["d67", 6, 7], ["d78", 7, 8],
-] as const;
+/* ============================================================
+   The scene behind the game.
 
-const BANDS: Array<[number, number, string]> = [
-  [0, 16, "var(--sky-0)"], [22, 16, "var(--sky-1)"], [44, 16, "var(--sky-2)"],
-  [66, 14, "var(--sky-3)"], [86, 12, "var(--sky-4)"], [104, 10, "var(--sky-5)"],
-  [119, 9, "var(--sky-6)"], [133, 6, "var(--sky-7)"], [143, 5, "var(--sky-8)"],
+   Back to front: a smooth sky (CSS, on .scene) with its light source,
+   then three ridge layers of real pixel art, then the ground and its
+   props, with haze between the layers for depth and drifting light
+   on top.
+
+   Every layer is drawn in ART PIXELS and shown at a fixed screen size
+   per art pixel (P: 4px, 3px on phones). The ridges are SVG patterns,
+   so they repeat sideways for as wide as the screen is: a phone and a
+   wide monitor get the same chunky pixels, not one picture stretched
+   to fit both.
+   ============================================================ */
+
+/** Screen pixels per art pixel. Matches --px in index.css. */
+function usePixelScale(): number {
+  const query = "(max-width: 640px)";
+  const [p, setP] = useState(() => (typeof window !== "undefined" && window.matchMedia(query).matches ? 3 : 4));
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setP(mq.matches ? 3 : 4);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return p;
+}
+
+/** A small seeded random, so the stars stay put between renders. */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- pixel sprites ---------- */
+
+type Pal = Record<string, string>;
+
+/** Rows of characters, one per art pixel, as merged SVG rects. Rows
+ *  shorter than the widest are padded with transparency. `cls` wraps the
+ *  pixels of one colour in a class (a flickering window, say). */
+function pixRects(rows: string[], pal: Pal, cls: Record<string, string> = {}, ox = 0, oy = 0, key = "") {
+  const w = Math.max(...rows.map((r) => r.length));
+  const groups: Record<string, JSX.Element[]> = {};
+  rows.forEach((raw, y) => {
+    const row = raw.padEnd(w, ".");
+    for (let x = 0; x < w;) {
+      const ch = row[x];
+      let n = 1;
+      while (x + n < w && row[x + n] === ch) n++;
+      if (ch !== "." && pal[ch]) {
+        (groups[ch] ??= []).push(<rect key={`${key}${x},${y}`} x={ox + x} y={oy + y} width={n} height={1} fill={pal[ch]} />);
+      }
+      x += n;
+    }
+  });
+  return Object.entries(groups).map(([ch, rects]) =>
+    cls[ch] ? <g key={`${key}g${ch}`} className={cls[ch]}>{rects}</g> : <g key={`${key}g${ch}`}>{rects}</g>,
+  );
+}
+
+function size(rows: string[]) {
+  return { w: Math.max(...rows.map((r) => r.length)), h: rows.length };
+}
+
+/** A sprite as its own little SVG, sized at P screen pixels per art pixel. */
+function Sprite({ rows, pal, P, cls, style, className }: {
+  rows: string[]; pal: Pal; P: number; cls?: Record<string, string>; style?: CSSProperties; className?: string;
+}) {
+  const { w, h } = size(rows);
+  return (
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} width={w * P} height={h * P} style={style} shapeRendering="crispEdges" aria-hidden="true">
+      {pixRects(rows, pal, cls)}
+    </svg>
+  );
+}
+
+const PINE = [
+  "....d....",
+  "....d....",
+  "...ddl...",
+  "...ddl...",
+  "..dddll..",
+  "...ddl...",
+  "..dddll..",
+  ".ddddlll.",
+  "..dddll..",
+  ".ddddlll.",
+  "ddddddlll",
+  "....t....",
+  "....t....",
 ];
-const SEAM_POS: Array<[number, number, string]> = [
-  [16, 6, "d01"], [38, 6, "d12"], [60, 6, "d23"], [80, 6, "d34"],
-  [98, 6, "d45"], [114, 5, "d56"], [128, 5, "d67"], [139, 4, "d78"],
+const SNOW_PINE = [
+  "....s....",
+  "....s....",
+  "...ssl...",
+  "...ddl...",
+  "..ssdls..",
+  "...ddl...",
+  "..sddls..",
+  ".ssddlls.",
+  "..dddll..",
+  ".sdddlls.",
+  "ddddddlll",
+  "....t....",
+  "....t....",
+];
+const ROUND_TREE = [
+  "...hhhh....",
+  "..hhaaaas..",
+  ".hhaaaaaas.",
+  ".haaaaaaass",
+  "haaaaaaaass",
+  "haaaaaaasss",
+  ".aaaaaaasss",
+  ".aaaaaassss",
+  "..sssssss..",
+  "....tt.....",
+  "....tt.....",
+  "....tt.....",
+  "...tttt....",
+];
+const CABIN = [
+  ".........k...",
+  ".....rrrrk...",
+  "....rrrrrrr..",
+  "...rrrrrrrrr.",
+  "..RRRRRRRRRRR",
+  "...wwwwwwwW..",
+  "...wyywwddW..",
+  "...wyywwddW..",
+  "...wwwwwddW..",
+  "...WWWWWWWW..",
+];
+const HOUSE = [
+  "..................x.....",
+  ".................xxx....",
+  ".................xxx....",
+  "................xxxxx...",
+  "................xxxxx...",
+  ".......x........xyxxx...",
+  "......xxx.......xxxxx...",
+  ".....xxxxx......xxxxx...",
+  "....xxxxxxx.....xxxxx...",
+  "...xxxxxxxxx....xxxxx...",
+  "..xxxxxxxxxxxxxxxxxxxx..",
+  ".xxxxxxxxxxxxxxxxxxxxxx.",
+  "xxxxxxxxxxxxxxxxxxxxxxxx",
+  "..xxxxxxxxxxxxxxxxxxxx..",
+  "..xxyyxxxxxxxxxxxyyxxx..",
+  "..xxyyxxxxxxxxxxxyyxxx..",
+  "..xxxxxxxxxxxxxxxxxxxx..",
+  "..xxxxxxxzzzzxxxxxxxxx..",
+  "..xxyyxxxzzzzxxxxyyxxx..",
+  "..xxyyxxxzzzzxxxxyyxxx..",
+  "..xxxxxxxzzzzxxxxxxxxx..",
+  "..xxxxxxxzzzzxxxxxxxxx..",
+];
+const DEAD_TREE = [
+  ".......x.....",
+  "..x....x...x.",
+  "..x...xx..x..",
+  "...x..x..x...",
+  "x..xx.x.xx...",
+  ".x..xxx.x....",
+  "..x..xxx.....",
+  "...xxxx......",
+  ".....xx......",
+  ".....xx......",
+  ".....xx......",
+  ".....xxx.....",
+  "....xxxxx....",
+];
+const TOMB = [
+  "..llll..",
+  ".lsssssd",
+  "lssssssd",
+  "lsddddsd",
+  "lssssssd",
+  "lsddddsd",
+  "lssssssd",
+  "lssssssd",
+  "lssssssd",
+  "dddddddd",
+];
+const CROSS = [
+  "..ll...",
+  "..lsd..",
+  "llssssd",
+  "dddsddd",
+  "..lsd..",
+  "..lsd..",
+  "..lsd..",
+  "..lsd..",
+  ".ddddd.",
+];
+const PUMPKIN = [
+  "....g....",
+  "..ooOoo..",
+  ".ooyOyoo.",
+  "oooOoOooo",
+  "ooyyyyyoo",
+  ".oOoOoOo.",
+  "..ooooo..",
+];
+const SNOWMAN = [
+  "....hhhh....",
+  "....hhhh....",
+  "...hhhhhh...",
+  "....wwww....",
+  "...wkwwkw...",
+  "...wwoowws..",
+  "....wwws....",
+  "..rrrrrrrr..",
+  "...wrrwws...",
+  "b.wwwkwwwws.b",
+  ".bwwwwwwwwsb.",
+  "..wwwkwwwws..",
+  ".wwwwwwwwwwss",
+  ".wwwwwkwwwwss",
+  ".wwwwwwwwwwss",
+  "..wwwwwwwwss.",
+  "...sssssss...",
+];
+const CASTLE = [
+  "......p.........",
+  "......pff.......",
+  "......pf........",
+  "......p.........",
+  ".....sss........",
+  ".s.s.sSs.s.s....",
+  ".sssssSsssss....",
+  ".ssssssssssS....",
+  ".sssddsssssS.s.s",
+  ".sssddsssssSssss",
+  "ssssssssssssSsss",
+  "SSSSSSSSSSSSSSSS",
+];
+const RING = [
+  "..rrwwrr..",
+  ".rwwrrwwr.",
+  "rr......rr",
+  "ww......ww",
+  ".rwwrrwwr.",
+  "..rrwwrr..",
+];
+const FIN = [
+  "...f..",
+  "..ff..",
+  "..ffl.",
+  ".fffl.",
+  ".ffffl",
+  "wwwwwww",
+];
+const PALM = [
+  "..gg......GG..",
+  ".gggg...GGGGG.",
+  "ggg.gg.GG..GGG",
+  "g....gGGc....G",
+  "......tcc.....",
+  ".....gtgGG....",
+  "....gg.t.GG...",
+  "...g...t...G..",
+  ".......T......",
+  ".......t......",
+  "......tT......",
+  "......tT......",
+  "......tT......",
+  ".....tT.......",
+  ".....tT.......",
+  ".....tT.......",
+  "....ttTT......",
+];
+const BAT_UP = [
+  "x.......x",
+  "xx..x..xx",
+  ".xxxxxxx.",
+  "...x.x...",
+];
+const BAT_DOWN = [
+  "....x....",
+  "..xxxxx..",
+  ".xxx.xxx.",
+  "xx.....xx",
+];
+const CLOUD_BIG = [
+  ".........hhhh...........",
+  "......hhhwwwwhh.........",
+  "....hhwwwwwwwwwh..hhh...",
+  "..hhwwwwwwwwwwwwwhwwwh..",
+  ".hwwwwwwwwwwwwwwwwwwwwh.",
+  "hwwwwwwwwwwwwwwwwwwwwwwh",
+  "swwwwwwwwwwwwwwwwwwwwwws",
+  ".ssssssssssssssssssssss.",
+];
+const CLOUD_SMALL = [
+  ".....hhh........",
+  "...hhwwwhh.hh...",
+  ".hhwwwwwwwhwwh..",
+  "hwwwwwwwwwwwwwwh",
+  "swwwwwwwwwwwwwws",
+  ".ssssssssssssss.",
+];
+const STREAK = [
+  "..hhhhhhhhhhhhhhhhhh........",
+  "hhwwwwwwwwwwwwwwwwwwhhhhhh..",
+  ".sssssssssssssssssssssssssss",
 ];
 
-function Star({ x, y, fill }: { x: number; y: number; fill: string }) {
-  return <rect x={x} y={y} width="2" height="2" fill={fill} />;
+/* ---------- ridges: hills and mountains that repeat sideways ---------- */
+
+type Part = [amp: number, freq: number, phase: number];
+/** Column heights, periodic over the width so the tile seams vanish.
+ *  Sine parts make hills; peak parts (a folded triangle wave) make
+ *  mountains with sharp tops. */
+function profile(width: number, base: number, hills: Part[], peaks: Part[] = []): number[] {
+  return Array.from({ length: width }, (_, x) => {
+    const t = x / width;
+    let h = base;
+    for (const [a, f, p] of hills) h += a * Math.sin(2 * Math.PI * (f * t + p));
+    for (const [a, f, p] of peaks) {
+      const u = (f * t + p) % 1;
+      h += a * (1 - 2 * Math.abs(u - 0.5)) ** 1.6;
+    }
+    return Math.max(1, Math.round(h));
+  });
 }
 
-/* ---------- Halloween props, all in scene pixels ---------- */
+interface Deco { rows: string[]; pal: Pal; x: number; dy?: number; cls?: Record<string, string> }
 
-/** A full moon as stacked 2px rows, so its edge stays pixel-stepped. */
-function Moon({ cx, cy, r }: { cx: number; cy: number; r: number }) {
-  const rows = [];
-  for (let dy = -r; dy < r; dy += 2) {
-    const half = Math.round(Math.sqrt(r * r - (dy + 1) * (dy + 1)));
-    rows.push(<rect key={dy} x={cx - half} y={cy + dy} width={half * 2} height="2" fill="#f2eecb" />);
-  }
-  return (
-    <g>
-      {rows}
-      <g fill="#d8d2a6">
-        <rect x={cx - 7} y={cy - 6} width="5" height="4" /><rect x={cx + 3} y={cy + 1} width="6" height="4" />
-        <rect x={cx - 3} y={cy + 6} width="3" height="3" /><rect x={cx + 5} y={cy - 9} width="3" height="2" />
-      </g>
-    </g>
-  );
-}
-
-/** A bat crossing the sky; its wings swap between two frames. */
-function Bat({ y, dur, delay }: { y: number; dur: number; delay: number }) {
-  return (
-    <g transform={`translate(0 ${y})`}>
-      <g className="bat" style={{ animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
-        <g fill="#0b0612">
-          <rect x="-1" y="0" width="3" height="3" /><rect x="-1" y="-1" width="1" height="1" /><rect x="1" y="-1" width="1" height="1" />
-          <rect x="-2" y="1" width="1" height="1" /><rect x="2" y="1" width="1" height="1" />
-          <g className="bat-up">
-            <rect x="-5" y="-1" width="3" height="1" /><rect x="-7" y="-2" width="3" height="1" />
-            <rect x="3" y="-1" width="3" height="1" /><rect x="5" y="-2" width="3" height="1" />
-          </g>
-          <g className="bat-down">
-            <rect x="-5" y="2" width="3" height="1" /><rect x="-7" y="3" width="3" height="1" />
-            <rect x="3" y="2" width="3" height="1" /><rect x="5" y="3" width="3" height="1" />
-          </g>
-        </g>
-      </g>
-    </g>
-  );
-}
-
-function DeadTree({ x, y }: { x: number; y: number }) {
-  return (
-    <g fill="#0b0612">
-      <rect x={x} y={y - 26} width="3" height="26" /><rect x={x - 1} y={y - 2} width="5" height="2" />
-      <rect x={x - 6} y={y - 18} width="6" height="2" /><rect x={x - 8} y={y - 23} width="2" height="6" />
-      <rect x={x + 3} y={y - 14} width="7" height="2" /><rect x={x + 9} y={y - 20} width="2" height="7" />
-      <rect x={x + 1} y={y - 33} width="2" height="7" /><rect x={x - 4} y={y - 29} width="5" height="2" />
-      <rect x={x + 3} y={y - 25} width="5" height="2" /><rect x={x + 7} y={y - 28} width="2" height="3" />
-    </g>
-  );
-}
-
-function Tombstone({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <rect x={x + 2} y={y} width="8" height="2" fill="#4e4860" />
-      <rect x={x} y={y + 2} width="12" height="14" fill="#4e4860" />
-      <rect x={x + 2} y={y} width="8" height="1" fill="#6f6884" />
-      <rect x={x + 10} y={y + 2} width="2" height="14" fill="#36304a" />
-      <rect x={x + 3} y={y + 6} width="6" height="1" fill="#36304a" />
-      <rect x={x + 3} y={y + 9} width="6" height="1" fill="#36304a" />
-    </g>
-  );
-}
-
-function Cross({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <rect x={x + 3} y={y} width="3" height="18" fill="#4e4860" />
-      <rect x={x} y={y + 4} width="9" height="3" fill="#4e4860" />
-      <rect x={x + 3} y={y} width="3" height="1" fill="#6f6884" />
-      <rect x={x + 5} y={y + 7} width="1" height="11" fill="#36304a" />
-    </g>
-  );
-}
-
-/** A jack-o'-lantern standing on the ground at (x, y); its face flickers. */
-function Pumpkin({ x, y }: { x: number; y: number }) {
-  return (
-    <g>
-      <ellipse className="pumpkin-glow" cx={x + 7} cy={y} rx="16" ry="4" fill="#ff7a1a" fillOpacity="0.28" />
-      <rect x={x + 2} y={y - 10} width="10" height="1" fill="#e8701a" />
-      <rect x={x} y={y - 9} width="14" height="9" fill="#e8701a" />
-      <rect x={x} y={y - 1} width="14" height="1" fill="#b8500e" />
-      <rect x={x + 4} y={y - 9} width="1" height="8" fill="#b8500e" />
-      <rect x={x + 9} y={y - 9} width="1" height="8" fill="#b8500e" />
-      <rect x={x + 6} y={y - 12} width="2" height="2" fill="#3c6b2a" />
-      <g className="pumpkin-face" fill="#ffd25a">
-        <rect x={x + 2} y={y - 7} width="2" height="2" /><rect x={x + 10} y={y - 7} width="2" height="2" />
-        <rect x={x + 3} y={y - 4} width="8" height="1" /><rect x={x + 4} y={y - 3} width="1" height="1" />
-        <rect x={x + 9} y={y - 3} width="1" height="1" />
-      </g>
-    </g>
-  );
-}
-
-export function Scene({ theme }: { theme: Theme }) {
-  const stars = useMemo(
-    () => [
-      [18, 12], [88, 7], [156, 10], [232, 16], [268, 8], [120, 24],
-      [52, 28], [196, 32], [298, 28], [36, 50], [142, 46], [252, 52],
-    ] as Array<[number, number]>,
-    [],
-  );
+function Ridge({
+  id, P, height, heights, fill, rim, light = 1, caps, decos = [], bottom, depth, children, opacity,
+}: {
+  id: string; P: number; height: number; heights: number[]; fill: string; rim?: string;
+  /** which way the light comes from: 1 = from the right */
+  light?: 1 | -1;
+  /** snow on the peaks: anything above `from` gets the cap colours */
+  caps?: { from: number; snow: string; shade: string };
+  decos?: Deco[]; bottom: number; depth: number; children?: ReactNode; opacity?: number;
+}) {
+  const width = heights.length;
+  const body = useMemo(() => {
+    const out: JSX.Element[] = [];
+    // the body, one column per art pixel, equal neighbours merged
+    for (let x = 0; x < width;) {
+      let n = 1;
+      while (x + n < width && heights[x + n] === heights[x]) n++;
+      out.push(<rect key={`b${x}`} x={x} y={height - heights[x]} width={n} height={heights[x]} fill={fill} />);
+      x += n;
+    }
+    // snow caps, shaded on the side away from the light
+    if (caps) {
+      for (let x = 0; x < width; x++) {
+        const h = heights[x];
+        if (h <= caps.from) continue;
+        const low = Math.min(heights[(x + 1) % width], heights[(x - 1 + width) % width]);
+        const depthCap = Math.min(h - caps.from, Math.max(0, h - low) + 3 + ((x * 7) % 4));
+        const next = heights[(x + light + width) % width];
+        const lit = h >= next;
+        out.push(<rect key={`c${x}`} x={x} y={height - h} width={1} height={depthCap} fill={lit ? caps.snow : caps.shade} />);
+      }
+    }
+    // rim light: the top of every slope that faces the light, and the
+    // face of every step down towards it
+    if (rim) {
+      for (let x = 0; x < width; x++) {
+        const h = heights[x];
+        const toward = heights[(x + light + width) % width];
+        const away = heights[(x - light + width) % width];
+        if (h > toward) out.push(<rect key={`r${x}`} x={x} y={height - h} width={1} height={Math.min(h - toward, 6)} fill={rim} />);
+        else if (h >= away && h === toward) out.push(<rect key={`r${x}`} x={x} y={height - h} width={1} height={1} fill={rim} opacity={0.55} />);
+      }
+    }
+    for (const [i, d] of decos.entries()) {
+      const { h: sh } = size(d.rows);
+      const ground = heights[Math.min(width - 1, Math.max(0, d.x + 2))];
+      out.push(...pixRects(d.rows, d.pal, d.cls, d.x, height - ground - sh + 1 + (d.dy ?? 0), `d${i}-`));
+    }
+    return out;
+  }, [width, height, heights, fill, rim, light, caps, decos]);
 
   return (
-    <div className="scene" aria-hidden="true">
-      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice">
+    <div className="scene-layer" style={{ bottom, opacity, "--depth-x": `${depth}px`, "--depth-y": `${depth / 3}px` } as CSSProperties}>
+      <svg className="strip" height={height * P} aria-hidden="true">
         <defs>
-          {SEAMS.map(([id, a, b]) => (
-            <pattern key={id} id={id} width="2" height="2" patternUnits="userSpaceOnUse">
-              <rect width="2" height="2" fill={`var(--sky-${a})`} />
-              <rect width="1" height="1" fill={`var(--sky-${b})`} />
-              <rect x="1" y="1" width="1" height="1" fill={`var(--sky-${b})`} />
-            </pattern>
-          ))}
-          <pattern id="dground" width="2" height="2" patternUnits="userSpaceOnUse">
-            <rect width="2" height="2" fill="var(--ground-1)" />
-            <rect width="1" height="1" fill="var(--ground-2)" />
-            <rect x="1" y="1" width="1" height="1" fill="var(--ground-2)" />
-          </pattern>
-          <pattern id="dsea" width="2" height="2" patternUnits="userSpaceOnUse">
-            <rect width="2" height="2" fill="var(--sea-2)" />
-            <rect width="1" height="1" fill="var(--sea-3)" />
-            <rect x="1" y="1" width="1" height="1" fill="var(--sea-3)" />
+          <pattern id={id} width={width} height={height} patternUnits="userSpaceOnUse" patternTransform={`scale(${P})`}>
+            {body}
           </pattern>
         </defs>
-
-        {BANDS.map(([y, h, fill]) => (
-          <rect key={y} x="0" y={y} width="320" height={h} fill={fill} />
-        ))}
-        {SEAM_POS.map(([y, h, id]) => (
-          <rect key={id} x="0" y={y} width="320" height={h} fill={`url(#${id})`} />
-        ))}
-
-        {theme === "dusk" && (
-          <g>
-            {stars.slice(0, 6).map(([x, y], i) => <Star key={i} x={x} y={y} fill="var(--paper-5)" />)}
-            {stars.slice(6).map(([x, y], i) => <Star key={i} x={x} y={y} fill="var(--slate-4)" />)}
-            <rect x="240" y="22" width="22" height="6" fill="var(--paper-5)" />
-            <rect x="242" y="20" width="18" height="2" fill="var(--paper-5)" />
-            <rect x="242" y="28" width="18" height="2" fill="var(--paper-4)" />
-            <rect x="246" y="18" width="10" height="2" fill="var(--paper-4)" />
-            <rect x="246" y="30" width="10" height="2" fill="var(--paper-3)" />
-            <rect x="248" y="26" width="3" height="2" fill="var(--paper-2)" />
-            <polygon points="0,130 34,102 62,122 96,94 130,128 160,110 190,132 320,108 320,134 0,134" fill="var(--sky-5)" />
-            <polygon points="0,133 30,113 58,129 92,107 128,133 168,115 206,131 250,109 292,130 320,116 320,140 0,140" fill="var(--sky-3)" />
-            <g fill="var(--jade-0)">
-              <polygon points="6,140 14,118 22,140" /><polygon points="44,141 54,114 64,141" />
-              <polygon points="92,140 100,120 108,140" /><polygon points="140,141 150,113 160,141" />
-              <polygon points="192,140 200,119 208,140" /><polygon points="240,141 250,113 260,141" />
-              <polygon points="288,140 296,118 304,140" />
-            </g>
-            <g fill="var(--ground-2)">
-              <polygon points="24,143 33,116 42,143" /><polygon points="68,144 79,110 90,144" />
-              <polygon points="112,143 121,117 130,143" /><polygon points="164,144 175,111 186,144" />
-              <polygon points="212,143 221,117 230,143" /><polygon points="264,144 275,110 286,144" />
-              <rect x="0" y="142" width="320" height="5" />
-            </g>
-            <rect x="0" y="147" width="320" height="53" fill="var(--ground-2)" />
-            <rect x="0" y="147" width="320" height="8" fill="url(#dground)" />
-            <g fill="var(--ground-3)">
-              <rect x="0" y="147" width="320" height="2" /><rect x="0" y="160" width="320" height="1" />
-              <rect x="0" y="174" width="320" height="1" /><rect x="0" y="189" width="320" height="1" />
-            </g>
-          </g>
-        )}
-
-        {theme === "beach" && (
-          <g>
-            <g className="sun-rays" fill="#fff3b0" opacity="0.9">
-              <rect x="258" y="6" width="4" height="8" /><rect x="258" y="46" width="4" height="8" />
-              <rect x="236" y="28" width="8" height="4" /><rect x="276" y="28" width="8" height="4" />
-            </g>
-            <rect x="246" y="22" width="26" height="14" fill="#ffe898" />
-            <rect x="248" y="20" width="22" height="2" fill="#ffe07a" />
-            <rect x="248" y="36" width="22" height="2" fill="#ffe07a" />
-            <rect x="250" y="22" width="11" height="7" fill="#fffad8" />
-            <g className="clouds" fill="#fff">
-              <rect x="30" y="26" width="26" height="7" /><rect x="24" y="30" width="38" height="5" />
-              <rect x="128" y="46" width="30" height="7" /><rect x="122" y="50" width="42" height="5" />
-              <rect x="196" y="18" width="22" height="6" /><rect x="192" y="22" width="30" height="4" />
-            </g>
-            <polygon points="0,116 26,104 54,113 82,102 108,114 130,110 130,120 0,120" fill="#5e9e86" />
-            <polygon points="0,119 22,110 48,117 78,108 104,118 130,114 130,122 0,122" fill="#3e7a66" />
-            <rect x="0" y="118" width="320" height="6" fill="var(--sea-1)" />
-            <rect x="0" y="124" width="320" height="6" fill="url(#dsea)" />
-            <rect x="0" y="130" width="320" height="14" fill="var(--sea-2)" />
-            <rect x="0" y="144" width="320" height="8" fill="var(--sea-3)" />
-
-            <g className="ring-drift"><g className="ring-bob">
-              <rect x="234" y="126" width="18" height="4" fill="#e23b2e" />
-              <rect x="230" y="130" width="26" height="8" fill="#e23b2e" />
-              <rect x="234" y="138" width="18" height="3" fill="#c22a20" />
-              <rect x="238" y="126" width="5" height="4" fill="#fff" />
-              <rect x="230" y="130" width="4" height="4" fill="#fff" />
-              <rect x="243" y="130" width="5" height="4" fill="#fff" />
-              <rect x="252" y="134" width="4" height="4" fill="#d8d8d8" />
-              <rect x="238" y="130" width="10" height="8" fill="var(--sea-2)" />
-            </g></g>
-
-            <g className="shark">
-              <g opacity="0.5">
-                <polygon points="4,138 11,143 11,151 4,156" fill="#1e4e68" />
-                <rect x="11" y="140" width="30" height="12" fill="#245a76" />
-                <rect x="11" y="140" width="30" height="4" fill="#31708e" />
-                <polygon points="41,141 51,146 41,151" fill="#245a76" />
-                <rect x="15" y="150" width="24" height="2" fill="#6e9db4" />
-                <polygon points="29,152 36,152 32,159" fill="#193f55" />
-                <rect x="42" y="144" width="2" height="2" fill="#cfe6f0" />
-              </g>
-              <rect x="21" y="130" width="11" height="2" fill="#3d5c72" />
-              <rect x="22" y="128" width="8" height="2" fill="#3d5c72" />
-              <rect x="22" y="126" width="6" height="2" fill="#3d5c72" />
-              <rect x="23" y="124" width="4" height="2" fill="#3d5c72" />
-              <rect x="23" y="122" width="2" height="2" fill="#3d5c72" />
-              <rect x="29" y="130" width="3" height="2" fill="#7a9bb2" />
-              <rect x="27" y="128" width="3" height="2" fill="#7a9bb2" />
-              <rect x="26" y="126" width="2" height="2" fill="#7a9bb2" />
-              <rect x="16" y="131" width="22" height="2" fill="#bfe6f2" opacity="0.85" />
-            </g>
-
-            <rect x="0" y="152" width="320" height="5" fill="var(--ground-1)" />
-            <rect x="0" y="157" width="320" height="43" fill="var(--ground-3)" />
-            <rect x="0" y="157" width="320" height="7" fill="url(#dground)" />
-
-            <g className="castle">
-              <rect x="16" y="180" width="42" height="9" fill="#e8c88e" />
-              <rect x="16" y="180" width="42" height="2" fill="#f7dfae" />
-              <g fill="#e8c88e">
-                <rect x="16" y="177" width="5" height="3" /><rect x="25" y="177" width="5" height="3" />
-                <rect x="34" y="177" width="5" height="3" /><rect x="44" y="177" width="5" height="3" />
-                <rect x="53" y="177" width="5" height="3" />
-              </g>
-              <rect x="18" y="166" width="12" height="12" fill="#efd29a" />
-              <rect x="34" y="158" width="14" height="20" fill="#f2d8a4" />
-              <rect x="45" y="160" width="3" height="18" fill="#d3ae72" />
-              <rect x="38" y="169" width="6" height="9" fill="#8c6c3c" />
-              <rect x="51" y="169" width="10" height="9" fill="#efd29a" />
-              <rect x="40" y="146" width="1" height="10" fill="#8c6c3c" />
-              <polygon points="41,147 50,150 41,153" fill="#e23b2e" />
-              <g fill="#f0834a">
-                <rect x="21" y="171" width="3" height="3" />
-                <rect x="19" y="169" width="2" height="3" /><rect x="24" y="169" width="2" height="3" />
-                <rect x="19" y="174" width="2" height="3" /><rect x="24" y="174" width="2" height="3" />
-              </g>
-              <g fill="#ffa36b">
-                <rect x="36" y="163" width="3" height="3" />
-                <rect x="34" y="161" width="2" height="3" /><rect x="39" y="161" width="2" height="3" />
-              </g>
-            </g>
-          </g>
-        )}
-
-        {theme === "snow" && (
-          <g>
-            {stars.map(([x, y], i) => <Star key={i} x={x} y={y} fill="#fff" />)}
-            <rect x="46" y="20" width="24" height="10" fill="var(--paper-5)" />
-            <rect x="48" y="18" width="20" height="2" fill="var(--paper-5)" />
-            <rect x="48" y="30" width="20" height="2" fill="var(--paper-4)" />
-            <rect x="58" y="21" width="6" height="3" fill="var(--paper-3)" />
-            <polygon points="0,124 44,110 92,120 146,106 198,118 252,104 306,116 320,110 320,136 0,136" fill="var(--ground-1)" />
-            <polygon points="0,132 50,120 104,130 158,116 214,128 268,114 320,126 320,150 0,150" fill="var(--ground-2)" />
-            <g>
-              <polygon points="20,128 28,104 36,128" fill="var(--jade-1)" />
-              <polygon points="23,118 28,104 33,118" fill="var(--ground-3)" />
-              <polygon points="195,126 204,100 213,126" fill="var(--jade-1)" />
-              <polygon points="198,116 204,100 210,116" fill="var(--ground-3)" />
-              <polygon points="285,129 293,106 301,129" fill="var(--jade-1)" />
-            </g>
-            <rect x="0" y="142" width="320" height="58" fill="var(--ground-3)" />
-            <rect x="0" y="142" width="320" height="9" fill="url(#dground)" />
-            <g fill="var(--ground-4)">
-              <ellipse cx="60" cy="172" rx="34" ry="7" />
-              <ellipse cx="240" cy="182" rx="40" ry="8" />
-            </g>
-            <g>
-              <rect x="34" y="136" width="22" height="14" fill="#fff" />
-              <rect x="30" y="152" width="30" height="16" fill="#fff" />
-              <rect x="32" y="130" width="26" height="2" fill="#241c30" />
-              <rect x="38" y="120" width="14" height="10" fill="#2e2440" />
-              <rect x="38" y="126" width="14" height="2" fill="#c74b62" />
-              <rect x="39" y="140" width="2" height="2" fill="#241c30" />
-              <rect x="47" y="140" width="2" height="2" fill="#241c30" />
-              <rect x="43" y="142" width="6" height="2" fill="#e8862c" />
-              <rect x="43" y="156" width="2" height="2" fill="#241c30" />
-              <rect x="20" y="140" width="14" height="2" fill="#6b4526" />
-              <rect x="56" y="139" width="14" height="2" fill="#6b4526" />
-              <rect x="34" y="150" width="22" height="3" fill="#c74b62" />
-            </g>
-          </g>
-        )}
-
-        {theme === "autumn" && (
-          <g>
-            <rect x="131" y="107" width="44" height="16" fill="#ffe9ae" />
-            <rect x="134" y="104" width="38" height="3" fill="#ffde92" />
-            <rect x="134" y="123" width="38" height="3" fill="#ffde92" />
-            <rect x="137" y="108" width="18" height="7" fill="#fff8dc" />
-            <polygon points="0,126 46,112 96,122 150,110 204,120 258,108 310,120 320,114 320,138 0,138" fill="var(--ground-1)" />
-            <polygon points="0,134 52,122 108,132 164,118 220,130 274,116 320,128 320,152 0,152" fill="var(--ground-2)" />
-            <g>
-              <rect x="38" y="116" width="4" height="14" fill="#4c2e20" />
-              <rect x="28" y="100" width="24" height="16" fill="#b33a28" />
-              <rect x="31" y="96" width="18" height="5" fill="#d4522e" />
-              <rect x="228" y="114" width="4" height="14" fill="#4c2e20" />
-              <rect x="218" y="98" width="24" height="16" fill="#c97a1e" />
-              <rect x="221" y="94" width="18" height="5" fill="#e39b2c" />
-              <rect x="292" y="118" width="4" height="14" fill="#4c2e20" />
-              <rect x="283" y="104" width="22" height="14" fill="#a8451e" />
-            </g>
-            <rect x="0" y="144" width="320" height="56" fill="var(--ground-2)" />
-            <rect x="0" y="144" width="320" height="9" fill="url(#dground)" />
-            <g fill="var(--ground-3)">
-              <rect x="0" y="153" width="320" height="3" /><rect x="0" y="168" width="320" height="2" />
-              <rect x="0" y="184" width="320" height="2" />
-            </g>
-          </g>
-        )}
-
-        {/* Halloween: the moon stays near the middle so a phone (which only
-            shows about x 115-205) still gets it, the haunted house and the
-            iron fence fill out wider screens. */}
-        {theme === "halloween" && (
-          <g>
-            {stars.map(([x, y], i) => <Star key={i} x={x} y={y} fill={i % 3 ? "var(--slate-4)" : "var(--paper-4)"} />)}
-            <Moon cx={168} cy={36} r={16} />
-            <Bat y={30} dur={17} delay={-3} />
-            <Bat y={56} dur={23} delay={-14} />
-            <Bat y={20} dur={29} delay={-21} />
-
-            <polygon points="0,134 36,124 78,128 120,120 168,128 214,118 262,126 300,120 320,124 320,146 0,146" fill="#1a0f26" />
-            <polygon points="0,140 18,124 50,112 84,110 112,116 140,130 164,142 0,142" fill="#140b20" />
-            <g fill="#0e0818">
-              <rect x="58" y="96" width="34" height="16" />
-              <polygon points="54,97 74,82 94,97" />
-              <rect x="84" y="80" width="10" height="20" />
-              <polygon points="82,81 89,64 96,81" />
-              <rect x="62" y="84" width="4" height="9" />
-            </g>
-            <g className="hw-window" fill="#ffb84a">
-              <rect x="62" y="100" width="4" height="4" />
-              <rect x="87" y="85" width="4" height="5" />
-            </g>
-            <rect x="72" y="100" width="4" height="4" fill="#2a1530" />
-            <rect x="73" y="105" width="5" height="7" fill="#2a1530" />
-
-            <DeadTree x={20} y={146} />
-            <DeadTree x={134} y={146} />
-            <DeadTree x={262} y={140} />
-
-            <g fill="#0b0612">
-              {Array.from({ length: 16 }, (_, i) => (
-                <g key={i}>
-                  <rect x={196 + i * 8} y={128} width="2" height="18" />
-                  <rect x={196 + i * 8} y={126} width="2" height="2" opacity="0.7" />
-                </g>
-              ))}
-              <rect x="194" y="132" width="126" height="2" />
-              <rect x="194" y="141" width="126" height="2" />
-            </g>
-
-            <rect x="0" y="144" width="320" height="56" fill="var(--ground-2)" />
-            <rect x="0" y="144" width="320" height="8" fill="url(#dground)" />
-            <g fill="var(--ground-3)">
-              <rect x="0" y="144" width="320" height="2" /><rect x="0" y="162" width="320" height="1" />
-              <rect x="0" y="180" width="320" height="1" />
-            </g>
-
-            <Tombstone x={180} y={140} />
-            <Cross x={226} y={138} />
-            <Tombstone x={284} y={142} />
-            <Tombstone x={34} y={146} />
-            <Pumpkin x={146} y={160} />
-            <Pumpkin x={200} y={170} />
-            <Pumpkin x={60} y={176} />
-            <Pumpkin x={262} y={180} />
-
-            <g className="fog" fill="#c9b8ee">
-              <rect x="-40" y="138" width="150" height="4" opacity="0.10" />
-              <rect x="70" y="146" width="200" height="5" opacity="0.08" />
-              <rect x="200" y="140" width="170" height="4" opacity="0.10" />
-            </g>
-            <g className="fog fog-slow" fill="#c9b8ee">
-              <rect x="-30" y="152" width="180" height="6" opacity="0.07" />
-              <rect x="160" y="156" width="200" height="5" opacity="0.07" />
-            </g>
-          </g>
-        )}
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
       </svg>
+      {children}
+    </div>
+  );
+}
+
+/** The ground: a lit top edge, a dithered band under it, then darker
+ *  strata with stones and tufts scattered through them. */
+function Ground({ id, P, height, base, top, band, line, speck, tuft, bottom = 0 }: {
+  id: string; P: number; height: number; base: string; top: string; band: string; line: string; speck: string; tuft?: string; bottom?: number;
+}) {
+  const W = 64;
+  const body = useMemo(() => {
+    const r = rng(id.length * 97 + height);
+    const out: JSX.Element[] = [
+      <rect key="base" x={0} y={0} width={W} height={height} fill={base} />,
+      <rect key="top" x={0} y={0} width={W} height={1} fill={top} />,
+    ];
+    for (let y = 1; y < 3; y++) for (let x = (y % 2); x < W; x += 2) out.push(<rect key={`d${x},${y}`} x={x} y={y} width={1} height={1} fill={band} />);
+    for (const y of [7, 14, 23]) if (y < height) out.push(<rect key={`l${y}`} x={0} y={y} width={W} height={1} fill={line} />);
+    for (let i = 0; i < 26; i++) {
+      const x = Math.floor(r() * W);
+      const y = 3 + Math.floor(r() * (height - 4));
+      out.push(<rect key={`s${i}`} x={x} y={y} width={r() > 0.7 ? 2 : 1} height={1} fill={speck} />);
+    }
+    if (tuft) {
+      for (let i = 0; i < 7; i++) {
+        const x = Math.floor(r() * (W - 3));
+        out.push(<rect key={`t${i}a`} x={x} y={-1} width={1} height={1} fill={tuft} />,
+          <rect key={`t${i}b`} x={x + 2} y={-2} width={1} height={2} fill={tuft} />,
+          <rect key={`t${i}c`} x={x + 1} y={0} width={3} height={1} fill={tuft} />);
+      }
+    }
+    return out;
+  }, [id, height, base, top, band, line, speck, tuft]);
+  return (
+    <div className="scene-layer" style={{ bottom, "--depth-x": "20px", "--depth-y": "4px" } as CSSProperties}>
+      <svg className="strip" height={(height + 2) * P} aria-hidden="true">
+        <defs>
+          <pattern id={id} width={W} height={height + 2} y={0} patternUnits="userSpaceOnUse" patternTransform={`scale(${P}) translate(0 2)`}>
+            {body}
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
+      </svg>
+    </div>
+  );
+}
+
+/** A disc of light: sun or moon, its edge stepped in pixel rows, with a
+ *  soft halo behind it. */
+function Disc({ P, r, core, edge, spots, halo, style, depth = 3 }: {
+  P: number; r: number; core: string; edge: string; spots?: string; halo: string; style: CSSProperties; depth?: number;
+}) {
+  const rows = useMemo(() => {
+    const out: string[] = [];
+    for (let y = 0; y < r * 2; y++) {
+      let line = "";
+      for (let x = 0; x < r * 2; x++) {
+        const dx = x + 0.5 - r, dy = y + 0.5 - r;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d > r) line += ".";
+        else if (d > r - 1.2) line += "e";
+        else if (spots && ((x * 3 + y * 5) % 17 === 0 || (x - r * 0.6) ** 2 + (y - r * 0.7) ** 2 < r * 0.5)) line += "s";
+        else line += "c";
+      }
+      out.push(line);
+    }
+    return out;
+  }, [r, spots]);
+  return (
+    <div className="celestial" style={{
+      ...style, width: r * 2 * P, height: r * 2 * P,
+      transform: `translate3d(calc(var(--mx, 0) * ${depth}px), calc(var(--my, 0) * ${depth}px), 0)`,
+    }}>
+      <span className="halo" style={{ "--halo": halo } as CSSProperties} />
+      <Sprite rows={rows} pal={{ c: core, e: edge, s: spots ?? core }} P={P} style={{ position: "relative" }} />
+    </div>
+  );
+}
+
+function Stars({ seed, count, tint }: { seed: number; count: number; tint?: string }) {
+  const stars = useMemo(() => {
+    const r = rng(seed);
+    return Array.from({ length: count }, (_, i) => ({
+      left: r() * 100, top: r() * 100, big: r() > 0.88, tw: 1.6 + r() * 3, td: -r() * 4, key: i,
+    }));
+  }, [seed, count]);
+  return (
+    <div className="stars">
+      {stars.map((s) => (
+        <i key={s.key} className={`star ${s.big ? "big" : ""}`}
+          style={{ left: `${s.left}%`, top: `${s.top}%`, background: tint, "--tw": `${s.tw}s`, "--td": `${s.td}s` } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
+/** Drifting light in the lower part of the scene: fireflies, dust in
+ *  the sun, will-o'-wisps. */
+function Motes({ seed, count, top = 40, bottom = 95 }: { seed: number; count: number; top?: number; bottom?: number }) {
+  const motes = useMemo(() => {
+    const r = rng(seed);
+    return Array.from({ length: count }, (_, i) => ({
+      key: i, left: r() * 100, top: top + r() * (bottom - top), dur: 6 + r() * 8, glow: 1.4 + r() * 2.4,
+      delay: -r() * 10, dx: (r() - 0.5) * 80, dy: -20 - r() * 50,
+    }));
+  }, [seed, count, top, bottom]);
+  return (
+    <div className="motes">
+      {motes.map((m) => (
+        <i key={m.key} className="mote" style={{
+          left: `${m.left}%`, top: `${m.top}%`, "--dur": `${m.dur}s`, "--glow-t": `${m.glow}s`,
+          "--delay": `${m.delay}s`, "--dx": `${m.dx}px`, "--dy": `${m.dy}px`,
+        } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
+/** Sun glitter on water or snow: short flashes, here and there. */
+function Glints({ seed, count, top, height }: { seed: number; count: number; top: string; height: string }) {
+  const g = useMemo(() => {
+    const r = rng(seed);
+    return Array.from({ length: count }, (_, i) => ({ key: i, left: r() * 100, top: r() * 100, dur: 2 + r() * 4, delay: -r() * 6 }));
+  }, [seed, count]);
+  return (
+    <div className="motes" style={{ top, height, bottom: "auto" }}>
+      {g.map((x) => (
+        <i key={x.key} className="glint" style={{ left: `${x.left}%`, top: `${x.top}%`, "--dur": `${x.dur}s`, "--delay": `${x.delay}s` } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
+function Cloud({ rows, pal, P, top, dur, delay, opacity = 1 }: { rows: string[]; pal: Pal; P: number; top: string; dur: number; delay: number; opacity?: number }) {
+  return (
+    <div className="cloud" style={{ top, left: 0, opacity, "--dur": `${dur}s`, "--delay": `${delay}s` } as CSSProperties}>
+      <Sprite rows={rows} pal={pal} P={P} />
+    </div>
+  );
+}
+
+function Haze({ bottom, height, color, strength = 55 }: { bottom: number; height: number; color: string; strength?: number }) {
+  return <div className="scene-haze" style={{ bottom, height, background: `linear-gradient(to top, color-mix(in srgb, ${color} ${strength}%, transparent), transparent)` }} />;
+}
+
+/** A prop standing on the ground, placed from the left or right edge. */
+function Prop({ children, side, at, bottom, depth = 20, style }: { children: ReactNode; side: "left" | "right"; at: string; bottom: number; depth?: number; style?: CSSProperties }) {
+  return (
+    <div className="scene-layer" style={{ left: side === "left" ? at : "auto", right: side === "right" ? at : "auto", bottom, "--depth-x": `${depth}px`, "--depth-y": `${depth / 4}px`, ...style } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+function Bat({ P, top, dur, delay }: { P: number; top: string; dur: number; delay: number }) {
+  const pal = { x: "#0b0612" };
+  return (
+    <div className="bat" style={{ position: "absolute", top, left: 0, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
+      <div style={{ position: "relative", width: 9 * P, height: 4 * P }}>
+        <Sprite className="bat-wing-up" rows={BAT_UP} pal={pal} P={P} style={{ position: "absolute", inset: 0 }} />
+        <Sprite className="bat-wing-down" rows={BAT_DOWN} pal={pal} P={P} style={{ position: "absolute", inset: 0 }} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- the five places ---------- */
+
+function Dusk({ P }: { P: number }) {
+  const G = 26;
+  const far = useMemo(() => profile(160, 26, [[4, 2, 0.1], [3, 5, 0.3]], [[26, 3, 0.15], [14, 5, 0.6]]), []);
+  const mid = useMemo(() => profile(128, 18, [[6, 2, 0.4], [3, 6, 0.1]]), []);
+  const near = useMemo(() => profile(96, 10, [[3, 3, 0.2], [2, 7, 0.5]]), []);
+  const treePal = { d: "#1c1030", l: "#3b2050", t: "#140a20" };
+  const nearTree = { d: "#120a1e", l: "#28163a", t: "#0c0614" };
+  const cabin = { r: "#2a1638", R: "#1a0e26", w: "#24142f", W: "#190d22", y: "#ffd27a", k: "#1a0e26", d: "#140a1c" };
+  return (
+    <>
+      <Stars seed={11} count={46} />
+      <Cloud rows={STREAK} pal={{ h: "#a5507a", w: "#7a3a6e", s: "#e98a66" }} P={P} top="30%" dur={210} delay={-60} opacity={0.6} />
+      <Cloud rows={STREAK} pal={{ h: "#a5507a", w: "#7a3a6e", s: "#e98a66" }} P={P} top="22%" dur={260} delay={-170} opacity={0.45} />
+      <Disc P={P} r={14} core="#ffe2a8" edge="#ffb36b" halo="rgba(255, 170, 110, .55)"
+        style={{ position: "absolute", left: `calc(86% - ${14 * P}px)`, bottom: (G + 42) * P }} depth={2} />
+      <Ridge id="dusk-far" P={P} height={64} heights={far} fill="#3e2156" rim="#c8607a" bottom={(G + 14) * P} depth={4} />
+      <Haze bottom={(G + 8) * P} height={30 * P} color="var(--haze)" strength={35} />
+      <Ridge id="dusk-mid" P={P} height={44} heights={mid} fill="#27153c" rim="#6a3460" bottom={(G + 4) * P} depth={9}
+        decos={[{ rows: PINE, pal: treePal, x: 14 }, { rows: PINE, pal: treePal, x: 26 }, { rows: CABIN, pal: cabin, x: 58, cls: { y: "hw-window" } },
+          { rows: PINE, pal: treePal, x: 80 }, { rows: PINE, pal: treePal, x: 104 }, { rows: PINE, pal: treePal, x: 113 }]} />
+      <Haze bottom={(G - 2) * P} height={16 * P} color="var(--sky-4)" strength={40} />
+      <Ridge id="dusk-near" P={P} height={30} heights={near} fill="#170c24" rim="#2e1840" bottom={(G - 3) * P} depth={14}
+        decos={[{ rows: PINE, pal: nearTree, x: 6 }, { rows: PINE, pal: nearTree, x: 40 }, { rows: PINE, pal: nearTree, x: 70 }]} />
+      <Ground id="dusk-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-4)" band="var(--ground-3)" line="var(--ground-0)" speck="var(--ground-2)" tuft="#2a1630" />
+      <Motes seed={5} count={18} top={56} bottom={94} />
+    </>
+  );
+}
+
+function Beach({ P }: { P: number }) {
+  const G = 30;
+  const SEA = 26;
+  const islands = useMemo(() => profile(160, 3, [[2, 3, 0.1]], [[14, 2, 0.2], [8, 3, 0.65]]), []);
+  const cloud = { h: "#ffffff", w: "#ffffff", s: "#cfe6f7" };
+  const castle = { s: "#f2d79c", S: "#d4b06c", d: "#9a7440", p: "#7a5a30", f: "#e8402e" };
+  const ring = { r: "#e8402e", w: "#ffffff" };
+  const fin = { f: "#3d5c72", l: "#7a9bb2", w: "#e8fbff" };
+  const palm = { g: "#3fae5a", G: "#2a8a48", t: "#a0703c", T: "#7a5028", c: "#6b4423" };
+  return (
+    <>
+      <Disc P={P} r={11} core="#fffbe0" edge="#ffe27a" halo="rgba(255, 246, 190, .8)"
+        style={{ position: "absolute", left: `calc(44% - ${11 * P}px)`, top: "2%" }} depth={2} />
+      <Cloud rows={CLOUD_BIG} pal={cloud} P={P} top="12%" dur={150} delay={-40} />
+      <Cloud rows={CLOUD_SMALL} pal={cloud} P={P} top="24%" dur={190} delay={-120} />
+      <Cloud rows={CLOUD_BIG} pal={cloud} P={P} top="32%" dur={230} delay={-190} opacity={0.85} />
+      <Ridge id="beach-isles" P={P} height={22} heights={islands} fill="#5e9e94" rim="#9bd2c0" bottom={(G + SEA) * P - P} depth={4} />
+      {/* the sea: deep at the horizon, bright near the shore, with pixel wave lines */}
+      <div className="scene-layer" style={{ bottom: G * P, height: SEA * P, "--depth-x": "10px" } as CSSProperties}>
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, var(--sea-1) 0, var(--sea-1) ${P * 2}px, var(--sea-2) ${P * 6}px, var(--sea-3) 70%, var(--sea-4) 100%)` }} />
+        <svg width="100%" height={SEA * P} style={{ position: "absolute", inset: 0 }} aria-hidden="true">
+          <defs>
+            <pattern id="beach-waves" width={40} height={SEA} patternUnits="userSpaceOnUse" patternTransform={`scale(${P})`}>
+              <rect x={3} y={6} width={6} height={1} fill="var(--sea-3)" /><rect x={22} y={9} width={8} height={1} fill="var(--sea-3)" />
+              <rect x={10} y={13} width={9} height={1} fill="var(--sea-4)" /><rect x={30} y={16} width={7} height={1} fill="var(--sea-4)" />
+              <rect x={2} y={20} width={10} height={1} fill="#c8f6fb" /><rect x={24} y={22} width={12} height={1} fill="#e8fdff" />
+            </pattern>
+          </defs>
+          <rect className="wave-line" x={-40} width="110%" height="100%" fill="url(#beach-waves)" />
+        </svg>
+        <div className="shark" style={{ position: "absolute", left: 0, top: 4 * P }}><Sprite rows={FIN} pal={fin} P={P} /></div>
+        <div className="ring-bob" style={{ position: "absolute", right: "14%", top: 11 * P }}><Sprite rows={RING} pal={ring} P={P} /></div>
+        <Glints seed={3} count={22} top="0" height="100%" />
+      </div>
+      {/* the shoreline: foam over wet sand */}
+      <div className="scene-layer" style={{ bottom: G * P - P, height: P * 2, background: "#f4fbff", "--depth-x": "14px" } as CSSProperties} />
+      <Ground id="beach-ground" P={P} height={G} base="var(--ground-3)" top="var(--ground-2)" band="var(--ground-4)" line="var(--ground-2)" speck="var(--ground-1)" />
+      <Prop side="left" at="3%" bottom={(G - 4) * P} depth={22}><Sprite rows={PALM} pal={palm} P={P} /></Prop>
+      <Prop side="right" at="4%" bottom={(G - 12) * P} depth={24}><Sprite rows={CASTLE} pal={castle} P={P} /></Prop>
+    </>
+  );
+}
+
+function Snow({ P }: { P: number }) {
+  const G = 28;
+  const far = useMemo(() => profile(160, 22, [[3, 4, 0.2]], [[34, 2, 0.3], [20, 5, 0.1]]), []);
+  const mid = useMemo(() => profile(128, 16, [[5, 2, 0.6], [2, 7, 0.2]]), []);
+  const near = useMemo(() => profile(96, 8, [[3, 2, 0.1], [2, 5, 0.4]]), []);
+  const pine = { s: "#eaf4ff", d: "#173a56", l: "#24527a", t: "#1d1a2e" };
+  const pineNear = { s: "#ffffff", d: "#0f2c44", l: "#1a4466", t: "#14111f" };
+  const snowman = { h: "#241c30", w: "#ffffff", s: "#b8cdea", k: "#241c30", o: "#e8862c", r: "#d94a62", b: "#6b4526" };
+  return (
+    <>
+      <Stars seed={21} count={60} />
+      <div className="aurora"><i /><i /><i /></div>
+      <Disc P={P} r={9} core="#f4f6ff" edge="#c9d4f2" spots="#d9e0f6" halo="rgba(190, 210, 255, .45)"
+        style={{ position: "absolute", left: `calc(42% - ${9 * P}px)`, top: "3%" }} depth={2} />
+      <Ridge id="snow-far" P={P} height={64} heights={far} fill="#1e2858" rim="#33427e" light={-1}
+        caps={{ from: 30, snow: "#e6eefc", shade: "#93a8d8" }} bottom={(G + 14) * P} depth={4} />
+      <Ridge id="snow-mid" P={P} height={40} heights={mid} fill="var(--ground-1)" rim="var(--ground-3)" light={-1} bottom={(G + 2) * P} depth={9}
+        decos={[{ rows: SNOW_PINE, pal: pine, x: 10 }, { rows: SNOW_PINE, pal: pine, x: 20 }, { rows: SNOW_PINE, pal: pine, x: 52 },
+          { rows: SNOW_PINE, pal: pine, x: 84 }, { rows: SNOW_PINE, pal: pine, x: 93 }, { rows: SNOW_PINE, pal: pine, x: 112 }]} />
+      <Ridge id="snow-near" P={P} height={24} heights={near} fill="var(--ground-2)" rim="var(--ground-4)" light={-1} bottom={(G - 3) * P} depth={14}
+        decos={[{ rows: SNOW_PINE, pal: pineNear, x: 30 }, { rows: SNOW_PINE, pal: pineNear, x: 74 }]} />
+      <Ground id="snow-ground" P={P} height={G} base="var(--ground-3)" top="var(--ground-4)" band="var(--ground-4)" line="var(--ground-2)" speck="var(--ground-2)" />
+      <Glints seed={8} count={16} top="88%" height="12%" />
+      <Prop side="right" at="6%" bottom={(G - 6) * P} depth={22}><Sprite rows={SNOWMAN} pal={snowman} P={P} /></Prop>
+    </>
+  );
+}
+
+function Autumn({ P }: { P: number }) {
+  const G = 26;
+  const far = useMemo(() => profile(160, 22, [[7, 2, 0.3], [4, 5, 0.1]]), []);
+  const mid = useMemo(() => profile(128, 16, [[6, 2, 0.1], [3, 5, 0.7]]), []);
+  const near = useMemo(() => profile(96, 8, [[3, 3, 0.3], [2, 6, 0.1]]), []);
+  const red = { h: "#ff8a5c", a: "#d4482a", s: "#962a1e", t: "#4c2e20" };
+  const orange = { h: "#ffc35a", a: "#e3862a", s: "#a8521c", t: "#4c2e20" };
+  const gold = { h: "#ffe58a", a: "#e8b23a", s: "#b0761e", t: "#4c2e20" };
+  const darkRed = { h: "#b8402a", a: "#8a2c22", s: "#5e1c18", t: "#2e1810" };
+  const pumpkin = { g: "#3c6b2a", o: "#e8701a", O: "#b8500e", y: "#e8701a" };
+  return (
+    <>
+      <Disc P={P} r={16} core="#fff4cc" edge="#ffd480" halo="rgba(255, 220, 140, .7)"
+        style={{ position: "absolute", left: `calc(84% - ${16 * P}px)`, bottom: (G + 30) * P }} depth={2} />
+      <Cloud rows={CLOUD_SMALL} pal={{ h: "#fff0c8", w: "#f7d8a0", s: "#e2a264" }} P={P} top="14%" dur={200} delay={-50} opacity={0.9} />
+      <Cloud rows={STREAK} pal={{ h: "#fde9a6", w: "#f0be6a", s: "#d08868" }} P={P} top="26%" dur={260} delay={-150} opacity={0.8} />
+      <Ridge id="autumn-far" P={P} height={52} heights={far} fill="#b06a72" rim="#e09a7a" bottom={(G + 12) * P} depth={4} />
+      <Haze bottom={(G + 6) * P} height={30 * P} color="var(--haze)" strength={50} />
+      <Ridge id="autumn-mid" P={P} height={40} heights={mid} fill="#7a3e2a" rim="#c06a3a" bottom={(G + 2) * P} depth={9}
+        decos={[{ rows: ROUND_TREE, pal: red, x: 8 }, { rows: ROUND_TREE, pal: gold, x: 22 }, { rows: ROUND_TREE, pal: orange, x: 48 },
+          { rows: ROUND_TREE, pal: red, x: 76 }, { rows: ROUND_TREE, pal: orange, x: 98 }, { rows: ROUND_TREE, pal: gold, x: 110 }]} />
+      <Ridge id="autumn-near" P={P} height={26} heights={near} fill="#4a2618" rim="#8a4a24" bottom={(G - 3) * P} depth={14}
+        decos={[{ rows: ROUND_TREE, pal: darkRed, x: 18 }, { rows: ROUND_TREE, pal: darkRed, x: 64 }]} />
+      <Ground id="autumn-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-4)" band="var(--ground-3)" line="var(--ground-0)" speck="#c9531f" tuft="#d4622a" />
+      <Prop side="left" at="7%" bottom={(G - 6) * P} depth={22}><Sprite rows={PUMPKIN} pal={pumpkin} P={P} /></Prop>
+      <Motes seed={9} count={14} top={30} bottom={80} />
+    </>
+  );
+}
+
+function Halloween({ P }: { P: number }) {
+  const G = 26;
+  const far = useMemo(() => profile(160, 18, [[5, 2, 0.5], [3, 6, 0.2]], [[10, 3, 0.1]]), []);
+  const mid = useMemo(() => profile(128, 14, [[5, 2, 0.15], [2, 5, 0.6]]), []);
+  const near = useMemo(() => profile(96, 6, [[2, 3, 0.4]]), []);
+  const house = { x: "#0e0818", y: "#ffb84a", z: "#2a1530" };
+  const tree = { x: "#0b0612" };
+  const stone = { l: "#6f6884", s: "#4e4860", d: "#36304a" };
+  const pumpkin = { g: "#3c6b2a", o: "#e8701a", O: "#b8500e", y: "#ffd25a" };
+  const fenceH = 18;
+  return (
+    <>
+      <Stars seed={31} count={50} tint="#e6dcff" />
+      <Disc P={P} r={17} core="#f2eecb" edge="#d8d2a6" spots="#ddd6ad" halo="rgba(236, 232, 190, .45)"
+        style={{ position: "absolute", left: `calc(50% - ${17 * P}px)`, top: "8%" }} depth={2} />
+      <Cloud rows={STREAK} pal={{ h: "#2a1838", w: "#1a1028", s: "#120a1c" }} P={P} top="17%" dur={180} delay={-70} opacity={0.85} />
+      <Bat P={P} top="16%" dur={22} delay={-4} />
+      <Bat P={P} top="27%" dur={30} delay={-17} />
+      <Bat P={P} top="10%" dur={36} delay={-26} />
+      <Ridge id="hw-far" P={P} height={44} heights={far} fill="#2a1438" rim="#4a2050" bottom={(G + 10) * P} depth={4} />
+      <Haze bottom={(G + 4) * P} height={26 * P} color="var(--sky-6)" strength={35} />
+      <Ridge id="hw-mid" P={P} height={52} heights={mid} fill="#160c22" rim="#2e1840" bottom={(G + 1) * P} depth={9}
+        decos={[{ rows: DEAD_TREE, pal: tree, x: 10 }, { rows: HOUSE, pal: house, x: 50, cls: { y: "hw-window" } }, { rows: DEAD_TREE, pal: tree, x: 100 }]} />
+      {/* the iron fence along the graveyard */}
+      <div className="scene-layer" style={{ bottom: (G - 1) * P, height: fenceH * P, "--depth-x": "12px" } as CSSProperties}>
+        <svg width="100%" height={fenceH * P} aria-hidden="true">
+          <defs>
+            <pattern id="hw-fence" width={8} height={fenceH} patternUnits="userSpaceOnUse" patternTransform={`scale(${P})`}>
+              <rect x={3} y={2} width={1} height={fenceH - 2} fill="#0b0612" />
+              <rect x={2} y={1} width={3} height={1} fill="#0b0612" /><rect x={3} y={0} width={1} height={1} fill="#0b0612" />
+              <rect x={0} y={6} width={8} height={1} fill="#0b0612" /><rect x={0} y={13} width={8} height={1} fill="#0b0612" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hw-fence)" opacity="0.9" />
+        </svg>
+      </div>
+      <Ridge id="hw-near" P={P} height={20} heights={near} fill="var(--ground-2)" rim="var(--ground-3)" bottom={(G - 3) * P} depth={14}
+        decos={[{ rows: TOMB, pal: stone, x: 12 }, { rows: CROSS, pal: stone, x: 40 }, { rows: TOMB, pal: stone, x: 70 }]} />
+      <Ground id="hw-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-3)" band="var(--ground-2)" line="var(--ground-0)" speck="var(--ground-3)" tuft="#2f3a28" />
+      <Prop side="left" at="9%" bottom={(G - 8) * P} depth={22}>
+        <span style={{ position: "absolute", inset: -12 * P, background: "radial-gradient(circle, rgba(255, 122, 26, .4), transparent 60%)" }} className="pumpkin-glow" />
+        <Sprite rows={PUMPKIN} pal={pumpkin} P={P} cls={{ y: "pumpkin-face" }} style={{ position: "relative" }} />
+      </Prop>
+      <Prop side="right" at="11%" bottom={(G - 14) * P} depth={24}>
+        <span style={{ position: "absolute", inset: -12 * P, background: "radial-gradient(circle, rgba(255, 122, 26, .4), transparent 60%)" }} className="pumpkin-glow" />
+        <Sprite rows={PUMPKIN} pal={pumpkin} P={P} cls={{ y: "pumpkin-face" }} style={{ position: "relative" }} />
+      </Prop>
+      <div className="scene-layer fog" style={{ bottom: (G - 4) * P, height: 14 * P, background: "linear-gradient(to top, transparent, rgba(201, 184, 238, .12) 50%, transparent)", "--depth-x": "16px" } as CSSProperties} />
+      <div className="scene-layer fog fog-slow" style={{ bottom: (G + 6) * P, height: 10 * P, background: "linear-gradient(to top, transparent, rgba(201, 184, 238, .08) 50%, transparent)" } as CSSProperties} />
+      <Motes seed={13} count={12} top={60} bottom={92} />
+    </>
+  );
+}
+
+const PLACES: Record<Theme, (p: { P: number }) => JSX.Element> = {
+  dusk: Dusk, beach: Beach, snow: Snow, autumn: Autumn, halloween: Halloween,
+};
+
+export function Scene({ theme }: { theme: Theme }) {
+  const P = usePixelScale();
+  const ref = useRef<HTMLDivElement>(null);
+
+  // On a desktop the layers lean a little towards the mouse: the far
+  // hills barely, the ground most, which is what makes them read as
+  // distances. Nothing moves on touch screens or with reduced motion.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        el.style.setProperty("--mx", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        el.style.setProperty("--my", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const Place = PLACES[theme];
+  return (
+    <div ref={ref} className="scene" aria-hidden="true">
+      <Place P={P} />
     </div>
   );
 }

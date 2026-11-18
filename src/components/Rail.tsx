@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { dialogs } from "@/hooks/dialogs";
 import { useT } from "@/i18n";
+import { Peg } from "./BarMarks";
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
@@ -19,6 +20,7 @@ export function Modal({
   labelledBy,
   tone = "dialog",
   panelClass = "",
+  decor,
 }: {
   open: boolean;
   onClose?: () => void;
@@ -29,6 +31,8 @@ export function Modal({
   tone?: "dialog" | "result";
   /** extra class on the panel itself */
   panelClass?: string;
+  /** full-screen effects behind the panel (confetti, a flash) */
+  decor?: React.ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -82,6 +86,7 @@ export function Modal({
       aria-modal="true"
       aria-labelledby={labelledBy}
     >
+      {decor}
       <motion.div
         ref={panel}
         tabIndex={-1}
@@ -163,20 +168,19 @@ export function QuitButton({
 export function BarLegend({ onPaper = false }: { onPaper?: boolean }) {
   const t = useT();
   const strong = { color: onPaper ? "var(--wood-1)" : "var(--paper-5)", fontWeight: 700 };
+  const swatch = { display: "grid", placeItems: "center", width: 22, flex: "none" } as const;
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span className="bar exact" />
+        <span style={swatch}><Peg kind="exact" /></span>
         <span style={strong}>{t("legend_exact")}</span>
       </div>
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span className="bar near" />
+        <span style={swatch}><Peg kind="near" /></span>
         <span style={strong}>{t("legend_near")}</span>
       </div>
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span className="bars is-empty" style={{ width: "var(--bar-w)", padding: 0, border: 0, background: "none" }}>
-          <span className="bars-none" />
-        </span>
+        <span style={swatch}><span className="bars-none" /></span>
         <span>{t("legend_absent")}</span>
       </div>
     </div>
@@ -223,6 +227,37 @@ export function RailCards({
           <NotesPad ruledOut={ruledOut} onToggle={onToggle} onPaper />
         </div>
       )}
+    </>
+  );
+}
+
+const CONFETTI = ["var(--brass-3)", "var(--brass-4)", "var(--jade-3)", "var(--rose-3)", "var(--paper-5)", "var(--key-hi)"];
+
+/** A win, full screen: one bright flash, then square pixels of confetti
+ *  tumbling down behind the card. Purely decorative. */
+export function Celebrate() {
+  const [pieces] = useState(() =>
+    Array.from({ length: 42 }, (_, i) => ({
+      key: i,
+      left: Math.random() * 100,
+      delay: Math.random() * 0.9,
+      dur: 2.2 + Math.random() * 1.8,
+      dx: (Math.random() - 0.5) * 160,
+      rot: (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540),
+      c: CONFETTI[i % CONFETTI.length],
+    })),
+  );
+  return (
+    <>
+      <div className="confetti" aria-hidden="true">
+        {pieces.map((p) => (
+          <i key={p.key} style={{
+            left: `${p.left}%`, "--delay": `${p.delay}s`, "--dur": `${p.dur}s`,
+            "--dx": `${p.dx}px`, "--rot": `${p.rot}deg`, "--c": p.c,
+          } as React.CSSProperties} />
+        ))}
+      </div>
+      <div className="flash" aria-hidden="true" />
     </>
   );
 }

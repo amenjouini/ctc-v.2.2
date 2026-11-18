@@ -4,7 +4,7 @@ import type { Code } from "@shared/engine";
 import { msUntilNextDay, shareGrid, type DailyStats } from "@shared/daily";
 import { Masthead, Toast } from "@/components/Chrome";
 import { Cheer } from "@/components/Critters";
-import { Modal, QuitButton } from "@/components/Rail";
+import { Celebrate, Modal, QuitButton } from "@/components/Rail";
 import { useDraft, useGameKeys } from "@/hooks/useDraft";
 import { useDailyGame } from "@/hooks/useDailyGame";
 import type { Theme } from "@/hooks/useTheme";
@@ -92,13 +92,15 @@ export function Daily({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) 
           <p className="board-extra daily-note max-sm:hidden">{t("daily_note")}</p>
         )} />
 
-      <Modal open={game.solved && !reviewing} tone="result" labelledBy="daily-title" onClose={() => setReviewing(true)}>
-        <div className="relative text-center">
+      <Modal open={game.solved && !reviewing} tone="result" labelledBy="daily-title" onClose={() => setReviewing(true)}
+        decor={<Celebrate />}>
+        <div className="result-card text-center">
+          <span className="rays" aria-hidden="true" />
           <Cheer theme={theme} />
-          <h2 className="title mb-3" style={{ fontSize: 24 }} id="daily-title">{t("daily_cracked", { n: game.number })}</h2>
+          <h2 className="title result-title mb-3" style={{ fontSize: 24 }} id="daily-title">{t("daily_cracked", { n: game.number })}</h2>
           <p className="copy" style={{ color: "var(--paper-4)" }}>{t("code_was", { tries: triesText(lang, game.tries ?? game.turns.length) })}</p>
-          <div className="my-4 flex justify-center gap-2">
-            {game.code.map((d, i) => <span key={i} className="digit is-gold">{d}</span>)}
+          <div className="code-reveal my-4">
+            {game.code.map((d, i) => <span key={i} className="digit is-gold" style={{ "--i": i } as React.CSSProperties}>{d}</span>)}
           </div>
           <button type="button" className="btn btn-big w-full" onClick={share} autoFocus>{t("share_result")}</button>
           <StatsPanel stats={game.stats} today={game.tries} />

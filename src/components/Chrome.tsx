@@ -7,6 +7,7 @@ import { THEMES, type Theme } from "@/hooks/useTheme";
 import { report } from "@/telemetry";
 import { useInstall } from "@/pwa";
 import { BarLegend, Modal } from "./Rail";
+import { Peg } from "./BarMarks";
 
 /* Each scene as a 12x12 postcard: big flat shapes, no detail. */
 const SWATCH: Record<Theme, JSX.Element> = {
@@ -216,23 +217,31 @@ export type MenuExtra = React.ReactNode | ((close: () => void) => React.ReactNod
  * wraps.
  */
 export function Masthead({
-  theme, setTheme, right, lead, menuExtra,
+  theme, setTheme, right, lead, hero, menuExtra,
 }: {
   theme: Theme; setTheme: (t: Theme) => void; right?: React.ReactNode;
   /** sits directly above a board, so leaves headroom for its critter */
   lead?: boolean;
+  /** the front door: the name big and centred, with a strapline */
+  hero?: boolean;
   menuExtra?: MenuExtra;
 }) {
   const [menu, setMenu] = useState(false);
   const t = useT();
   return (
-    <header className={`masthead ${lead ? "stage-lead" : ""}`}>
+    <header className={`masthead ${lead ? "stage-lead" : ""} ${hero ? "is-hero" : ""}`}>
       <Link to="/" className="title masthead-title" aria-label="Crack the Code">
         {/* one element per letter, so the critters can hang from them */}
         {Array.from("Crack the Code").map((ch, i) =>
-          ch === " " ? <span key={i}> </span> : <span key={i} data-world="letter" aria-hidden="true">{ch}</span>,
+          ch === " " ? <span key={i}> </span>
+            : <span key={i} data-world="letter" aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{ch}</span>,
         )}
       </Link>
+      {hero && (
+        <p className="tagline">
+          <Peg kind="exact" /><span>{t("tagline")}</span><Peg kind="near" />
+        </p>
+      )}
       {right && <div className="toolbar">{right}</div>}
       <button type="button" className="menu-btn" aria-label={t("menu")} aria-haspopup="dialog"
         data-world="box" data-world-id="menu" onClick={() => setMenu(true)}>

@@ -5,7 +5,7 @@ import { Masthead } from "@/components/Chrome";
 import { Cheer, Critters } from "@/components/Critters";
 import { Ledger } from "@/components/GuessRow";
 import { Keypad } from "@/components/Keypad";
-import { Modal, NotesPad, QuitButton, RailCards } from "@/components/Rail";
+import { Celebrate, Modal, NotesPad, QuitButton, RailCards } from "@/components/Rail";
 import { Reels } from "@/components/Reels";
 import { useDraft, useGameKeys } from "@/hooks/useDraft";
 import { useSoloGame, REVEALS_PER_DAY } from "@/hooks/useSoloGame";
@@ -67,7 +67,7 @@ export function SoloBoard({
           </div>
 
           <Keypad
-            isBlocked={draft.isBlocked} ruledOut={game.ruledOut} disabled={game.solved}
+            isBlocked={draft.isBlocked} ruledOut={game.ruledOut} used={draft.used} disabled={game.solved}
             canErase={draft.used.length > 0} canSubmit={draft.complete && !game.solved} submitLabel={t("crack_it")}
             onPlace={draft.place} onErase={draft.erase} onSubmit={fire}
             onRuleOut={game.toggleRuledOut}
@@ -187,16 +187,18 @@ export function Solo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
         </div>
       </Modal>
 
-      <Modal open={game.solved && !reviewing} tone="result" labelledBy="solved-title" onClose={() => setReviewing(true)}>
-        <div className="relative text-center">
+      <Modal open={game.solved && !reviewing} tone="result" labelledBy="solved-title" onClose={() => setReviewing(true)}
+        decor={<Celebrate />}>
+        <div className="result-card text-center">
+          <span className="rays" aria-hidden="true" />
           <Cheer theme={theme} />
-          <h2 className="title mb-3" style={{ fontSize: 24 }} id="solved-title">{t("cracked")}</h2>
-          {game.newBest && <p className="badge mb-3">{t("new_best")}</p>}
+          <h2 className="title result-title mb-3" style={{ fontSize: 24 }} id="solved-title">{t("cracked")}</h2>
+          {game.newBest && <div><p className="badge mb-3">{t("new_best")}</p></div>}
           <p className="copy" style={{ color: "var(--paper-4)" }}>
             {t("code_was", { tries })}
           </p>
-          <div className="my-5 flex justify-center gap-2">
-            {game.code.map((d, i) => <span key={i} className="digit is-gold">{d}</span>)}
+          <div className="code-reveal my-5">
+            {game.code.map((d, i) => <span key={i} className="digit is-gold" style={{ "--i": i } as React.CSSProperties}>{d}</span>)}
           </div>
           {game.revealed && (
             <p className="copy mb-3" style={{ fontSize: 15, color: "var(--rose-4)" }}>

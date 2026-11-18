@@ -18,6 +18,9 @@ export type Lang = keyof typeof LANGS;
 const en = {
   // front door
   play_solo: "Play solo",
+  tagline: "Four digits. One code. Crack it.",
+  daily_title: "Daily puzzle",
+  cal_label: "No.",
   play_friend: "Play a friend",
   your_name: "Your name",
   create_table: "Create a table",
@@ -79,7 +82,7 @@ const en = {
   // menu
   how_to_play: "How to play",
   how_rule: "Find the hidden code: four different digits, never starting with 0.",
-  how_bars: "The bars count. They never point at a digit.",
+  how_bars: "The lights only count. They never point at a digit.",
   legend_exact: "Right digit, right slot",
   legend_near: "Right digit, wrong slot",
   legend_absent: "None of them in the code",
@@ -232,6 +235,9 @@ export type Key = keyof typeof en;
 
 const fr: Record<Key, string> = {
   play_solo: "Jouer en solo",
+  tagline: "Quatre chiffres. Un code. À toi.",
+  daily_title: "Défi du jour",
+  cal_label: "N°",
   play_friend: "Jouer contre un ami",
   your_name: "Ton nom",
   create_table: "Créer une table",
@@ -289,7 +295,7 @@ const fr: Record<Key, string> = {
 
   how_to_play: "Comment jouer",
   how_rule: "Trouve le code caché : quatre chiffres différents, jamais de 0 en premier.",
-  how_bars: "Les barres comptent. Elles ne désignent jamais un chiffre.",
+  how_bars: "Les voyants comptent, c’est tout. Ils ne désignent jamais un chiffre.",
   legend_exact: "Bon chiffre, bonne place",
   legend_near: "Bon chiffre, mauvaise place",
   legend_absent: "Aucun n'est dans le code",

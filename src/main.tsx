@@ -6,6 +6,12 @@ import App from "./App";
 // who plays (an EU privacy issue), and it works offline.
 import "@fontsource/luckiest-guy/latin-400.css";
 import "@fontsource/luckiest-guy/latin-ext-400.css";
+// The display face is for the logo, digits and big buttons; this pixel face
+// carries everything you read (labels, rules, menus), in mixed case.
+import "@fontsource/pixelify-sans/latin-500.css";
+import "@fontsource/pixelify-sans/latin-700.css";
+import "@fontsource/pixelify-sans/latin-ext-500.css";
+import "@fontsource/pixelify-sans/latin-ext-700.css";
 import "./index.css";
 import { watchErrors } from "./telemetry";
 import { registerWorker } from "./pwa";
