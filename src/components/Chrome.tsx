@@ -7,7 +7,6 @@ import { THEMES, type Theme } from "@/hooks/useTheme";
 import { report } from "@/telemetry";
 import { useInstall } from "@/pwa";
 import { BarLegend, Modal } from "./Rail";
-import { Peg } from "./BarMarks";
 
 /* Each scene as a 12x12 postcard: big flat shapes, no detail. */
 const SWATCH: Record<Theme, JSX.Element> = {
@@ -239,7 +238,7 @@ export function Masthead({
       </Link>
       {hero && (
         <p className="tagline">
-          <Peg kind="exact" /><span>{t("tagline")}</span><Peg kind="near" />
+          {t("tagline")}
         </p>
       )}
       {right && <div className="toolbar">{right}</div>}

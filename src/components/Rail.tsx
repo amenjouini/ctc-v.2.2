@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { dialogs } from "@/hooks/dialogs";
 import { useT } from "@/i18n";
-import { Peg } from "./BarMarks";
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 
@@ -153,11 +152,12 @@ export function QuitButton({
         </p>
 
         <div className="mt-6 grid gap-2.5">
-          <button type="button" className="btn btn-big w-full" onClick={() => setAsking(false)} autoFocus>
-            {t("keep_playing")}
-          </button>
-          <button type="button" className="btn-quiet w-full" onClick={go}>
+          {/* the action you came here for is the main button, on top */}
+          <button type="button" className="btn btn-big w-full" onClick={go}>
             {t("leave")}
+          </button>
+          <button type="button" className="btn-quiet w-full" onClick={() => setAsking(false)} autoFocus>
+            {t("keep_playing")}
           </button>
         </div>
       </Modal>
@@ -168,19 +168,20 @@ export function QuitButton({
 export function BarLegend({ onPaper = false }: { onPaper?: boolean }) {
   const t = useT();
   const strong = { color: onPaper ? "var(--wood-1)" : "var(--paper-5)", fontWeight: 700 };
-  const swatch = { display: "grid", placeItems: "center", width: 22, flex: "none" } as const;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span style={swatch}><Peg kind="exact" /></span>
+        <span className="bar exact" />
         <span style={strong}>{t("legend_exact")}</span>
       </div>
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span style={swatch}><Peg kind="near" /></span>
+        <span className="bar near" />
         <span style={strong}>{t("legend_near")}</span>
       </div>
       <div className="flex items-center gap-3" style={{ fontSize: 15 }}>
-        <span style={swatch}><span className="bars-none" /></span>
+        <span className="bars is-empty" style={{ width: "var(--bar-w)", padding: 0, border: 0, background: "none" }}>
+          <span className="bars-none" />
+        </span>
         <span>{t("legend_absent")}</span>
       </div>
     </div>

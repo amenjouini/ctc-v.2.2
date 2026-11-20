@@ -19,7 +19,6 @@ export default function App() {
       <Scene theme={theme} />
       <div className="bloom" aria-hidden="true" />
       <Weather theme={theme} />
-      <div className="vignette" aria-hidden="true" />
 
       <Routes>
         <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />

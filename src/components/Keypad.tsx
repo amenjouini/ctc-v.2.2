@@ -64,11 +64,7 @@ export function Keypad({
         );
       })}
       <button type="button" className="btn-wood key-erase" disabled={disabled || !canErase} onClick={onErase}>
-        <svg className="key-ico" viewBox="0 0 9 7" aria-hidden="true" shapeRendering="crispEdges" fill="currentColor">
-          <path d="M3 0h6v7H3V6H2V5H1V4H0V3h1V2h1V1h1z" opacity=".35" />
-          <path d="M4 2h1v1h1V2h1v1H6v1h1v1H6V4H5v1H4V4h1V3H4z" />
-        </svg>
-        <span>{t("erase")}</span>
+        {t("erase")}
       </button>
       <button type="button" className="btn key-fire" disabled={!canSubmit} onClick={onSubmit}>
         <span className="fire-fill" style={{ "--fill": fill } as CSSProperties} aria-hidden="true" />

@@ -182,8 +182,8 @@ export function Solo({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
           {t("new_warning")}
         </p>
         <div className="mt-6 grid gap-2.5">
-          <button type="button" className="btn btn-big w-full" onClick={() => setAskNew(false)} autoFocus>{t("keep_this")}</button>
-          <button type="button" className="btn-quiet w-full" onClick={fresh}>{t("new_code")}</button>
+          <button type="button" className="btn btn-big w-full" onClick={fresh}>{t("new_code")}</button>
+          <button type="button" className="btn-quiet w-full" onClick={() => setAskNew(false)} autoFocus>{t("keep_this")}</button>
         </div>
       </Modal>
 
