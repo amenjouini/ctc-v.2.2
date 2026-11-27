@@ -88,6 +88,18 @@ export const SPECIES: Record<CritterKind, Species> = {
   // It has no hands to swing by and no feet to walk round the table on.
   ghost: { speed: 0.9, burst: 0, maxUp: 3.2, sideways: false, flies: true, peekaboo: true,
     weights: { stroll: 2, explore: 3, climb: 3, letters: 3, swing: 0, tour: 0, wave: 0, trick: 4, slide: 0 } },
+  // round and unhurried; loves a sit on the letters
+  panda: { speed: 0.6, burst: 0, maxUp: 2.6, sideways: false,
+    weights: { stroll: 3, explore: 1, climb: 1, letters: 3, swing: 1, tour: 2, wave: 2, trick: 1, slide: 0 } },
+  // makes his rounds, waves to everyone
+  santa: { speed: 0.8, burst: 0, maxUp: 2.6, sideways: false,
+    weights: { stroll: 2, explore: 2, climb: 1, letters: 2, swing: 1, tour: 3, wave: 3, trick: 1, slide: 0 } },
+  // springy, covers ground fast
+  reindeer: { speed: 1.6, burst: 1.3, maxUp: 3.2, sideways: false,
+    weights: { stroll: 1, explore: 3, climb: 3, letters: 2, swing: 0, tour: 3, wave: 1, trick: 2, slide: 0 } },
+  // slow, graceful steps; no hands to swing by
+  crane: { speed: 0.7, burst: 0, maxUp: 3.2, sideways: false,
+    weights: { stroll: 3, explore: 2, climb: 2, letters: 3, swing: 0, tour: 2, wave: 1, trick: 2, slide: 0 } },
 };
 
 /** How far the arms reach above the head when hanging. */

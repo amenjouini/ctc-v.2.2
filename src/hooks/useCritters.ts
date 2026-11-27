@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Routine } from "@/world/actor";
 import type { CritterKind } from "@/world/sprites";
 import type { Theme } from "./useTheme";
+import { THEME_INFO } from "@shared/themes";
 
 export type { CritterKind };
 
-export const CRITTER_FOR: Record<Theme, CritterKind> = {
-  dusk: "owl",
-  beach: "crab",
-  snow: "penguin",
-  autumn: "fox",
-  halloween: "ghost",
+/** The critters that live in each theme (shared/themes.ts). */
+export const CRITTERS_FOR = (theme: Theme) => THEME_INFO[theme].critters as readonly CritterKind[];
+/** One of them, at random: Christmas sends Santa or a reindeer. */
+export const critterFor = (theme: Theme): CritterKind => {
+  const list = CRITTERS_FOR(theme);
+  return list[Math.floor(Math.random() * list.length)];
 };
 
 export interface Spawn {
@@ -48,7 +49,7 @@ export function useCritters(theme: Theme, enabled = true, summon?: { key: number
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
         if (document.hidden) return schedule(4000);
-        setSpawn({ id: ++seq.current, kind: CRITTER_FOR[theme], routine: forced() });
+        setSpawn({ id: ++seq.current, kind: critterFor(theme), routine: forced() });
       }, delay);
     },
     [theme],
@@ -68,7 +69,7 @@ export function useCritters(theme: Theme, enabled = true, summon?: { key: number
   useEffect(() => {
     if (summonKey === undefined || !summonRoutine || !enabled || reducedMotion()) return;
     window.clearTimeout(timer.current);
-    setSpawn({ id: ++seq.current, kind: CRITTER_FOR[theme], routine: summonRoutine });
+    setSpawn({ id: ++seq.current, kind: critterFor(theme), routine: summonRoutine });
   }, [summonKey, summonRoutine, enabled, theme]);
 
   /** `left` is false when the world had no room for one at all. */

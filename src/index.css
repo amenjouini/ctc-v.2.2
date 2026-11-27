@@ -109,6 +109,61 @@
   --ink:#07040d; --scan:0.06;
 }
 
+/* ---------- the main pack ---------- */
+
+/* Scary: the Halloween night, lit by candles instead of pumpkins. */
+:root[data-theme="scary"] {
+  --sky-0:#08060f; --sky-1:#0f0a1b; --sky-2:#170f29; --sky-3:#211436; --sky-4:#2c1843;
+  --sky-5:#3a1c4c; --sky-6:#4c2350; --sky-7:#6a3048; --sky-8:#8e4a3a;
+  --wood-5:#ecd8ff; --wood-4:#8a4fc9; --wood-3:#2c1846; --wood-2:#22123a; --wood-1:#170c28; --wood-0:#0d0618;
+  --paper-5:#fff6e4; --paper-4:#fbe5c4; --paper-3:#e8c99e; --paper-2:#c09a6a;
+  --slate-4:#8a76a8; --slate-3:#3b2a52; --slate-2:#271a3a; --slate-1:#170f26; --slate-0:#0b0714;
+  --brass-5:#fff4d0; --brass-4:#ffd27a; --brass-3:#ffb02e; --brass-2:#c97a08; --brass-1:#7a4406; --brass-0:#2e1802;
+  --key:#4a2a78; --key-hi:#7d52c0; --key-lo:#2a164a;
+  --ground-4:#4b5c3a; --ground-3:#2f3a28; --ground-2:#1e2519; --ground-1:#141a12; --ground-0:#0b0e0a;
+  --ink:#07040d; --scan:0;
+}
+
+/* Christmas: pine-green panels, a red the colour of Santa's coat. */
+:root[data-theme="christmas"] {
+  --sky-0:#0c1230; --sky-1:#121a40; --sky-2:#1a2452; --sky-3:#232f66; --sky-4:#2e3c7a;
+  --sky-5:#3b4c8f; --sky-6:#5064a6; --sky-7:#6c80bc; --sky-8:#93a6d6;
+  --wood-5:#d8f2e2; --wood-4:#5fa882; --wood-3:#234a3c; --wood-2:#1b3c30; --wood-1:#122a22; --wood-0:#0a1a14;
+  --paper-5:#fffaf0; --paper-4:#f6ecd6; --paper-3:#e2d2ac; --paper-2:#bfa57a;
+  --slate-4:#7aa08e; --slate-3:#2c4a3e; --slate-2:#1c3329; --slate-1:#11221b; --slate-0:#08140f;
+  --brass-5:#ffe2dc; --brass-4:#ff8a7a; --brass-3:#ef4a3a; --brass-2:#b8281e; --brass-1:#6e1410; --brass-0:#2a0604;
+  --key:#3f7d5e; --key-hi:#72b88f; --key-lo:#255140;
+  --ground-4:#ffffff; --ground-3:#eef4ff; --ground-2:#cddcf2; --ground-1:#a8bee0; --ground-0:#7a92c0;
+  --ink:#06100c; --scan:0;
+}
+
+/* Sakura: a pastel spring sky, berry panels, a gold accent. */
+:root[data-theme="sakura"] {
+  --sky-0:#7fb8ea; --sky-1:#8fc2ee; --sky-2:#a0ccf1; --sky-3:#b2d5f3; --sky-4:#c4ddf3;
+  --sky-5:#d8e2f2; --sky-6:#ead9ec; --sky-7:#f8dbe6; --sky-8:#ffe6ee;
+  --wood-5:#ffd6e8; --wood-4:#b0548a; --wood-3:#6a2c52; --wood-2:#57223f; --wood-1:#45183a; --wood-0:#2c0f25;
+  --paper-5:#fffaf4; --paper-4:#fbeadf; --paper-3:#ecd2c2; --paper-2:#c8a898;
+  --slate-4:#b07a9a; --slate-3:#4a2240; --slate-2:#3d1832; --slate-1:#2a0f22; --slate-0:#1a0815;
+  --brass-5:#fff6c8; --brass-4:#ffe58a; --brass-3:#ffcf4a; --brass-2:#c99410; --brass-1:#7a5606; --brass-0:#3a2600;
+  --key:#c24a7e; --key-hi:#f07aaa; --key-lo:#842a55;
+  --ground-4:#c8ec9a; --ground-3:#8fcf72; --ground-2:#6ab452; --ground-1:#4e9a40; --ground-0:#3a7a30;
+  --ink:#1a0812; --scan:0;
+}
+
+/* Panda: a misty green morning, charcoal-and-white panels like the
+   panda itself, a warm lantern amber. */
+:root[data-theme="panda"] {
+  --sky-0:#6fae9e; --sky-1:#80b9a8; --sky-2:#92c4b2; --sky-3:#a6cfbe; --sky-4:#b9d9c9;
+  --sky-5:#cce3d4; --sky-6:#dcebdf; --sky-7:#eaf3ea; --sky-8:#f6faf0;
+  --wood-5:#e6e8ee; --wood-4:#6e7684; --wood-3:#2f343e; --wood-2:#262a33; --wood-1:#1b1e25; --wood-0:#111318;
+  --paper-5:#fffdf6; --paper-4:#f4efe0; --paper-3:#ddd4bc; --paper-2:#b8ab8a;
+  --slate-4:#8a93a2; --slate-3:#3a404c; --slate-2:#2a2f38; --slate-1:#1c2027; --slate-0:#101317;
+  --brass-5:#fff2c8; --brass-4:#ffd27a; --brass-3:#ffb43a; --brass-2:#c97a10; --brass-1:#7a4406; --brass-0:#2e1802;
+  --key:#4a525e; --key-hi:#7d8796; --key-lo:#30363f;
+  --ground-4:#b8e08a; --ground-3:#8cc46a; --ground-2:#6aa452; --ground-1:#4e8a40; --ground-0:#3a6e30;
+  --ink:#0c0e12; --scan:0;
+}
+
 
 /* ============================================================
    LAYERS — one scale for the whole app. Nothing else invents a
@@ -1329,4 +1384,60 @@
 @media (prefers-reduced-motion: reduce) {
   .motes, .confetti, .flash, .rays { display: none !important; }
   .scene-layer { transform: none !important; }
+}
+
+/* ---------- the main pack: light and particles ---------- */
+:root[data-theme="scary"] { --mote: #c8ff5a; --haze: #4a3a6e; }
+:root[data-theme="christmas"] { --mote: #ffffff; --haze: #c8d8f2; }
+:root[data-theme="sakura"] { --mote: #ffd6e4; --haze: #ffe6ee; }
+:root[data-theme="panda"] { --mote: #fff6c8; --haze: #eef6ee; }
+:root[data-theme="scary"] .bloom {
+  background: radial-gradient(circle 300px at 50% 22%, rgba(220, 236, 200, .26), transparent 72%),
+    radial-gradient(ellipse 90% 30% at 50% 100%, rgba(255, 190, 90, .22), transparent 70%);
+}
+:root[data-theme="christmas"] .bloom {
+  background: radial-gradient(circle 320px at 70% 10%, rgba(255, 240, 200, .3), transparent 72%),
+    radial-gradient(ellipse 90% 30% at 50% 82%, rgba(255, 200, 110, .2), transparent 70%);
+}
+:root[data-theme="sakura"] .bloom {
+  background: radial-gradient(circle 380px at 30% 8%, rgba(255, 236, 220, .55), transparent 72%),
+    radial-gradient(ellipse 90% 30% at 50% 80%, rgba(255, 200, 220, .25), transparent 70%);
+}
+:root[data-theme="panda"] .bloom {
+  background: radial-gradient(circle 400px at 24% 8%, rgba(255, 248, 220, .6), transparent 72%),
+    radial-gradient(ellipse 90% 35% at 50% 75%, rgba(255, 255, 240, .3), transparent 70%);
+}
+/* candles flicker; the tree's lights twinkle in two groups */
+.candle-flame { animation: pumpkin-flicker 900ms steps(3, end) infinite alternate; }
+.tree-light { animation: tree-twinkle 1600ms steps(2, jump-none) infinite; }
+@keyframes tree-twinkle { to { opacity: .35; } }
+.tree-light.alt { animation-delay: 800ms; }
+
+/* five postcards in a row on a phone: the names stay on one line */
+.theme-picker { gap: 6px; }
+.theme-picker .swatch { font-size: 10px; letter-spacing: 0; }
+.theme-picker .swatch span { white-space: nowrap; overflow-wrap: normal; }
+
+/* ============================================================
+   ADMIN DASHBOARD
+   ============================================================ */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.admin-tabs button { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.admin-themes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.admin-theme { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 10px; }
+.admin-theme:not(.is-on) .admin-swatch, .admin-theme:not(.is-on) .admin-name { opacity: .5; }
+.admin-swatch { width: 48px; height: 48px; border: var(--px) solid var(--ink); line-height: 0; }
+.admin-swatch svg { width: 100%; height: 100%; image-rendering: pixelated; }
+.admin-name { display: grid; gap: 2px; min-width: 0; }
+.admin-name b { font-size: 16px; color: var(--paper-5); font-weight: 400; }
+.admin-name small { font-size: 12px; color: var(--slate-4); letter-spacing: .04em; }
+.admin-default { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--paper-3); cursor: pointer; }
+.admin-default input { accent-color: var(--brass-3); width: 16px; height: 16px; }
+.admin-default:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.admin-toggle { width: auto; min-height: 40px; padding: 6px 10px; }
+@media (max-width: 520px) {
+  .admin-theme { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .admin-swatch { width: 40px; height: 40px; }
+  .admin-default { grid-column: 2; }
+  .admin-toggle { grid-column: 3; grid-row: 1 / span 2; }
 }

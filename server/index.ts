@@ -3,6 +3,8 @@
  *
  * One process serves:
  *   GET  /healthz   liveness for the host platform
+ *   GET  /api/themes the themes players may pick (an admin setting)
+ *   *    /api/admin/* the admin dashboard's API (server/admin.ts)
  *   WS   /ws        the game protocol (shared/protocol.ts)
  *   GET  /*         the built web client from dist/, if present
  *
@@ -25,6 +27,9 @@
  *   JOIN_FAILS_PER_IP  wrong table codes one address may try per 10 minutes
  *                      before joining is refused for a while (default 20)
  *   HEALTH_KEY         /healthz?key=... also shows table and socket counts
+ *   DATA_DIR           where settings are kept (default ./data)
+ *   ADMIN_KEY          the admin dashboard's secret, at least 24 characters.
+ *                      Unset = no admin at all.
  *   CONNECT_SRC        extra socket origins for the page's security policy,
  *                      when the client talks to a server elsewhere
  *                      (e.g. wss://rooms.example.com)
@@ -46,6 +51,8 @@ import {
 import * as R from "../shared/room";
 import { OpenCount, WindowLimit, clientIp } from "./limits";
 import { originOf, renderPage } from "./page";
+import { SettingsStore } from "./settings";
+import { handleAdmin } from "./admin";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "0.0.0.0";
@@ -74,6 +81,8 @@ const joinFails = new WindowLimit(Number(process.env.JOIN_FAILS_PER_IP ?? 20), 1
 const FAILS_PER_SOCKET = 6;
 /** error and feedback reports, per address */
 const reports = new WindowLimit(20, 10 * 60_000);
+/** wrong admin keys: 5 per address per 15 minutes, then locked out */
+const adminFails = new WindowLimit(5, 15 * 60_000);
 const HEALTH_KEY = process.env.HEALTH_KEY ?? "";
 /** what a wrong guess at a table code looks like */
 const PROBE_ERRORS: readonly ErrorCode[] = ["no_room", "room_exists", "room_full"];
@@ -393,6 +402,8 @@ function onReport(req: http.IncomingMessage, res: http.ServerResponse) {
   });
 }
 
+const settings = new SettingsStore();
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
   const pathname = url.pathname;
@@ -401,6 +412,19 @@ const server = http.createServer((req, res) => {
     const full = HEALTH_KEY && url.searchParams.get("key") === HEALTH_KEY;
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     res.end(JSON.stringify(full ? { ok: true, rooms: rooms.size, sockets: wss.clients.size } : { ok: true }));
+    return;
+  }
+  if (pathname === "/api/themes") {
+    if (req.method !== "GET") return void res.writeHead(405, { Allow: "GET" }).end();
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(settings.themes));
+    return;
+  }
+  if (pathname.startsWith("/api/admin/")) {
+    const ip = clientIp(req.headers, req.socket.remoteAddress, TRUST_PROXY);
+    const sameOrigin = originAllowed(req.headers.origin, publicHost(req), ALLOWED_ORIGINS);
+    handleAdmin(req, res, pathname, { settings, key: process.env.ADMIN_KEY, ip, sameOrigin, fails: adminFails })
+      .catch(() => { if (!res.headersSent) res.writeHead(500).end(); });
     return;
   }
   if (pathname === "/api/report") {
@@ -510,6 +534,7 @@ const sweep = setInterval(() => {
   const now = Date.now();
   joinFails.sweep(now);
   reports.sweep(now);
+  adminFails.sweep(now);
   for (const [code, room] of rooms) {
     const expired = R.expiredSeats(room, now, SEAT_GRACE_MS);
     if (expired.length) {

@@ -1,22 +1,65 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { DEFAULT_ENABLED, DEFAULT_THEME, THEME_IDS, isThemeId, normaliseThemeSettings, type ThemeId, type ThemeSettings } from "@shared/themes";
 
-export const THEMES = ["dusk", "beach", "snow", "autumn", "halloween"] as const;
-export type Theme = (typeof THEMES)[number];
+export type Theme = ThemeId;
+/** Every theme the game can draw, on or off. */
+export const ALL_THEMES = THEME_IDS;
 
 const KEY = "ctc.theme";
+const AVAILABLE_KEY = "ctc.themes";
 
-function read(): Theme {
+function readSaved(): Theme | null {
   try {
     const v = localStorage.getItem(KEY);
-    return (THEMES as readonly string[]).includes(v ?? "") ? (v as Theme) : "dusk";
+    return isThemeId(v) ? v : null;
   } catch {
-    return "dusk";
+    return null;
   }
 }
 
-/** Theme lives on <html data-theme>, so CSS owns the whole palette swap. */
+/** The last list the server sent, so a reload (or no network) shows the
+ *  right picker straight away instead of the defaults. */
+function readAvailable(): ThemeSettings {
+  try {
+    return normaliseThemeSettings(JSON.parse(localStorage.getItem(AVAILABLE_KEY) ?? "null") ?? { enabled: DEFAULT_ENABLED, default: DEFAULT_THEME });
+  } catch {
+    return normaliseThemeSettings({ enabled: DEFAULT_ENABLED, default: DEFAULT_THEME });
+  }
+}
+
+function pick(saved: Theme | null, available: ThemeSettings): Theme {
+  return saved && available.enabled.includes(saved) ? saved : available.default;
+}
+
+/**
+ * Theme lives on <html data-theme>, so CSS owns the whole palette swap.
+ * Which themes can be picked comes from the server (an admin setting): a
+ * saved choice that has since been switched off falls back to the default.
+ */
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(read);
+  const [available, setAvailable] = useState<ThemeSettings>(readAvailable);
+  const [theme, setThemeState] = useState<Theme>(() => pick(readSaved(), readAvailable()));
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/themes", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (!live || !body) return;
+        const next = normaliseThemeSettings(body);
+        setAvailable(next);
+        setThemeState((t) => pick(t, next));
+        try {
+          localStorage.setItem(AVAILABLE_KEY, JSON.stringify(next));
+        } catch {
+          /* private mode */
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -28,5 +71,9 @@ export function useTheme() {
   }, [theme]);
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
-  return { theme, setTheme };
+  return { theme, setTheme, themes: available.enabled };
 }
+
+/** The themes players may pick right now, for the theme picker. */
+export const AvailableThemes = createContext<readonly Theme[]>(DEFAULT_ENABLED);
+export const useAvailableThemes = () => useContext(AvailableThemes);

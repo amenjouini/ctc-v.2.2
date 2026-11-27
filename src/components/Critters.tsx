@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCritters } from "@/hooks/useCritters";
 import { useSettings } from "@/hooks/useSettings";
 import { useT } from "@/i18n";
-import { CRITTER_FOR } from "@/hooks/useCritters";
+import { CRITTERS_FOR } from "@/hooks/useCritters";
 import type { Theme } from "@/hooks/useTheme";
 import { TALK_SECONDS, hush, rehome, spawnActor, speak, step, type Actor } from "@/world/actor";
 import { measureWorld } from "@/world/measure";
@@ -81,6 +81,7 @@ function pixelSprite(kind: PixelKind) {
 
 const ART_FOR: Record<CritterKind, () => JSX.Element> = {
   owl: pixelSprite("owl"), crab: pixelSprite("crab"), penguin: pixelSprite("penguin"), fox: pixelSprite("fox"), ghost: pixelSprite("ghost"),
+  panda: pixelSprite("panda"), santa: pixelSprite("santa"), reindeer: pixelSprite("reindeer"), crane: pixelSprite("crane"),
 };
 
 /** Which movement a critter is in, from what the world says it is doing. */
@@ -425,7 +426,7 @@ export function Critters({ theme, say, onHeard }: { theme: Theme; say?: Saying |
  */
 export function Cheer({ theme }: { theme: Theme }) {
   const { critters } = useSettings();
-  const kind = CRITTER_FOR[theme];
+  const kind = CRITTERS_FOR(theme)[0];
   const Sprite = ART_FOR[kind];
   const rocket = (n: number) =>
     Array.from({ length: n }, (_, i) => {

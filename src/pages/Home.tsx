@@ -37,7 +37,7 @@ export function Home({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
       <div className="shell-scroll mt-4">
         <div className="frame home p-4 sm:p-6">
           <button type="button" className="btn btn-hero daily-hero w-full" onClick={() => nav("/daily")}>
-            <span>{t("daily_n", { n: daily.number })}</span>
+            <span>{t("daily_title")}</span>
             <small>
               {daily.solved
                 ? t("daily_done", { tries: triesText(lang, daily.tries ?? 0) })

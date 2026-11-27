@@ -12,6 +12,8 @@
 import critters from "../../assets/critters.json";
 import ghost from "../../assets/ghost.json";
 import frames from "../../assets/critter-frames.json";
+// the critters of the current theme set, drawn in the same style
+import drawn from "../../assets/critters-new.json";
 
 export interface PixelArt {
   width: number;
@@ -20,12 +22,16 @@ export interface PixelArt {
   rows: string[];
 }
 
-export const PIXEL_ART: Record<"owl" | "fox" | "crab" | "penguin" | "ghost", PixelArt> = {
+export const PIXEL_ART: Record<"owl" | "fox" | "crab" | "penguin" | "ghost" | "panda" | "santa" | "reindeer" | "crane", PixelArt> = {
   owl: critters.owl,
   fox: critters.fox,
   crab: critters.crab,
   penguin: critters.penguin,
   ghost: ghost.ghost,
+  panda: drawn.panda,
+  santa: drawn.santa,
+  reindeer: drawn.reindeer,
+  crane: drawn.crane,
 };
 
 export type PixelKind = keyof typeof PIXEL_ART;
@@ -73,6 +79,10 @@ export const EYES: Record<PixelKind, { boxes: [number, number, number, number][]
   penguin: { boxes: [[13, 9, 14, 10], [17, 9, 18, 10]], chars: "hi", lid: "#f6f7fc", line: "#16151f" },
   fox: { boxes: [[16, 13, 17, 16], [20, 13, 21, 16]], chars: "nop", lid: "#ec8730", line: "#2b1710" },
   ghost: { boxes: [[13, 12, 15, 16], [19, 12, 21, 16]], chars: "gb", lid: "#dcd5ef", line: "#3d3460" },
+  panda: { boxes: [[14, 12, 14, 13], [20, 12, 20, 13]], chars: "lm", lid: "#2b2935", line: "#151320" },
+  santa: { boxes: [[15, 11, 15, 12], [19, 11, 19, 12]], chars: "m", lid: "#ffcfa8", line: "#2b1a14" },
+  reindeer: { boxes: [[24, 9, 25, 10]], chars: "ml", lid: "#9a5a32", line: "#1a0f0a" },
+  crane: { boxes: [[24, 5, 25, 6]], chars: "ml", lid: "#f3f2f8", line: "#0d0c14" },
 };
 
 /**
@@ -93,6 +103,7 @@ export const OUTFITS: Record<PixelKind, Outfit[]> = {
   fox: [{ x: 15, y: 7, rows: ["..L.", ".LLl", "LLll", ".s.."], palette: { L: "#e8742a", l: "#b83c1a", s: "#5c2f14" } }],
   ghost: [{ x: 9, y: 0, rows: ["..........ab...", ".........abba..", "........abcca..", ".......abccca..", "......abcccca..", ".....aooooooa..", "..aabbcccccccaa.", ".aaaaaaaaaaaaaaa"],
     palette: { a: "#1a1230", b: "#6a54a8", c: "#3e2d6e", o: "#ff8a2a" } }],
+  panda: [], santa: [], reindeer: [], crane: [],
 };
 
 /** A sprite as a grid of colours, "" for transparent. */

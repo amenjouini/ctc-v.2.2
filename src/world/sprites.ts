@@ -11,7 +11,7 @@
 
 import { PIXEL_ART, measureArt } from "./pixelArt";
 
-export type CritterKind = "owl" | "crab" | "penguin" | "fox" | "ghost";
+export type CritterKind = "owl" | "crab" | "penguin" | "fox" | "ghost" | "panda" | "santa" | "reindeer" | "crane";
 
 export interface SpriteMeta {
   /** art pixels across the critter's box */
@@ -39,6 +39,10 @@ export const SPRITES: Record<CritterKind, SpriteMeta> = {
   fox: fromPixels("fox"),
   // a flier: drawn 6 art pixels above what it is over
   ghost: { ...fromPixels("ghost"), hover: 6 },
+  panda: fromPixels("panda"),
+  santa: fromPixels("santa"),
+  reindeer: fromPixels("reindeer"),
+  crane: fromPixels("crane"),
 };
 
 /** Body size in world units (1 unit = the whole sprite box). */
