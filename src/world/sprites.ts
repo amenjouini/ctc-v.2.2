@@ -11,7 +11,7 @@
 
 import { PIXEL_ART, measureArt } from "./pixelArt";
 
-export type CritterKind = "owl" | "crab" | "penguin" | "fox" | "ghost" | "panda" | "santa" | "reindeer" | "crane";
+export type CritterKind = "owl" | "crab" | "penguin" | "fox" | "ghost" | "panda" | "santa" | "crane";
 
 export interface SpriteMeta {
   /** art pixels across the critter's box */
@@ -41,7 +41,6 @@ export const SPRITES: Record<CritterKind, SpriteMeta> = {
   ghost: { ...fromPixels("ghost"), hover: 6 },
   panda: fromPixels("panda"),
   santa: fromPixels("santa"),
-  reindeer: fromPixels("reindeer"),
   crane: fromPixels("crane"),
 };
 

@@ -28,7 +28,7 @@ export interface ThemeInfo {
 
 export const THEME_INFO: Record<ThemeId, ThemeInfo> = {
   scary: { pack: "main", critters: ["ghost"] },
-  christmas: { pack: "main", critters: ["santa", "reindeer"] },
+  christmas: { pack: "main", critters: ["santa"] },
   sakura: { pack: "main", critters: ["crane"] },
   autumn: { pack: "main", critters: ["fox"] },
   panda: { pack: "main", critters: ["panda"] },

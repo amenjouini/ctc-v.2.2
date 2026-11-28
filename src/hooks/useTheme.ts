@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { DEFAULT_ENABLED, DEFAULT_THEME, THEME_IDS, isThemeId, normaliseThemeSettings, type ThemeId, type ThemeSettings } from "@shared/themes";
+import { DEFAULT_ENABLED, DEFAULT_THEME, THEME_IDS, THEME_INFO, isThemeId, normaliseThemeSettings, type ThemeId, type ThemeSettings } from "@shared/themes";
 
 export type Theme = ThemeId;
 /** Every theme the game can draw, on or off. */
@@ -63,6 +63,9 @@ export function useTheme() {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    // the main pack plays on the floating glass layout, the classic pack
+    // on the board it was designed with
+    document.documentElement.setAttribute("data-pack", THEME_INFO[theme].pack);
     try {
       localStorage.setItem(KEY, theme);
     } catch {
@@ -73,6 +76,9 @@ export function useTheme() {
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
   return { theme, setTheme, themes: available.enabled };
 }
+
+/** Does this theme use the floating glass layout? */
+export const floats = (theme: Theme) => THEME_INFO[theme].pack === "main";
 
 /** The themes players may pick right now, for the theme picker. */
 export const AvailableThemes = createContext<readonly Theme[]>(DEFAULT_ENABLED);

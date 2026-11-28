@@ -3,6 +3,8 @@ import { useCritters } from "@/hooks/useCritters";
 import { useSettings } from "@/hooks/useSettings";
 import { useT } from "@/i18n";
 import { CRITTERS_FOR } from "@/hooks/useCritters";
+import { THEME_INFO } from "@shared/themes";
+import { SMOOTH_ART, SleighRide, useSleigh } from "@/themes/main/critters";
 import type { Theme } from "@/hooks/useTheme";
 import { TALK_SECONDS, hush, rehome, spawnActor, speak, step, type Actor } from "@/world/actor";
 import { measureWorld } from "@/world/measure";
@@ -81,7 +83,7 @@ function pixelSprite(kind: PixelKind) {
 
 const ART_FOR: Record<CritterKind, () => JSX.Element> = {
   owl: pixelSprite("owl"), crab: pixelSprite("crab"), penguin: pixelSprite("penguin"), fox: pixelSprite("fox"), ghost: pixelSprite("ghost"),
-  panda: pixelSprite("panda"), santa: pixelSprite("santa"), reindeer: pixelSprite("reindeer"), crane: pixelSprite("crane"),
+  panda: pixelSprite("panda"), santa: pixelSprite("santa"), crane: pixelSprite("crane"),
 };
 
 /** Which movement a critter is in, from what the world says it is doing. */
@@ -279,7 +281,13 @@ export interface Saying {
  * `say` summons a critter to deliver a message; `onHeard` fires when the
  * bubble is tapped (or the critter gives up holding it).
  */
-export function Critters({ theme, say, onHeard }: { theme: Theme; say?: Saying | null; onHeard?: (id: number) => void }) {
+export function Critters({ theme, say, onHeard, table: tableSel }: {
+  theme: Theme; say?: Saying | null; onHeard?: (id: number) => void;
+  /** stand on this element inside the board instead of the whole board
+   *  (the floating layout's key tray). The stage itself must stay outside
+   *  it: a blurred glass tray would trap the fixed stage inside its box. */
+  table?: string;
+}) {
   const stage = useRef<HTMLDivElement>(null);
   const actorEl = useRef<HTMLDivElement>(null);
   const flipEl = useRef<HTMLDivElement>(null);
@@ -302,7 +310,8 @@ export function Critters({ theme, say, onHeard }: { theme: Theme; say?: Saying |
 
   useEffect(() => {
     if (!spawn) return;
-    const table = stage.current?.parentElement;
+    const board = stage.current?.parentElement;
+    const table = tableSel ? board?.querySelector<HTMLElement>(tableSel) ?? null : board;
     const els = { actor: actorEl.current!, flip: flipEl.current!, thread: threadEl.current!, fx: fxEl.current!, say: sayEl.current! };
     let input = table ? measureWorld(table) : null;
     let world = input ? buildWorld(input) : null;
@@ -392,9 +401,13 @@ export function Critters({ theme, say, onHeard }: { theme: Theme; say?: Saying |
     };
   }, [spawn, done]);
 
-  const Sprite = spawn ? ART_FOR[spawn.kind] : null;
+  const smooth = THEME_INFO[theme].pack === "main";
+  const Sprite = spawn ? (smooth && SMOOTH_ART[spawn.kind]) || ART_FOR[spawn.kind] : null;
+  // Christmas: now and then Santa rides across the sky instead
+  const sleigh = useSleigh(theme === "christmas" && critters, onStage);
   return (
     <div className="critter-stage" ref={stage} aria-hidden={say ? undefined : "true"}>
+      {sleigh.riding && <SleighRide onDone={sleigh.done} />}
       <span className="thread" ref={threadEl} />
       <div className="actor" ref={actorEl} style={{ visibility: "hidden" }}>
         <div className={`actor-flip gait-${spawn?.kind ?? "owl"}`} ref={flipEl}>
@@ -427,7 +440,7 @@ export function Critters({ theme, say, onHeard }: { theme: Theme; say?: Saying |
 export function Cheer({ theme }: { theme: Theme }) {
   const { critters } = useSettings();
   const kind = CRITTERS_FOR(theme)[0];
-  const Sprite = ART_FOR[kind];
+  const Sprite = (THEME_INFO[theme].pack === "main" && SMOOTH_ART[kind]) || ART_FOR[kind];
   const rocket = (n: number) =>
     Array.from({ length: n }, (_, i) => {
       const angle = (i / n) * Math.PI * 2;

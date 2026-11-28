@@ -84,6 +84,7 @@
   --ink:#0a0e24; --scan:0.05;
 }
 
+:root[data-theme="autumn"] { --glass: rgba(70, 30, 12, .44); --glass-hi: rgba(255, 230, 190, .26); }
 :root[data-theme="autumn"] {
   --sky-0:#6b4a7a; --sky-1:#85577c; --sky-2:#a0667a; --sky-3:#bc7873; --sky-4:#d28d6c;
   --sky-5:#e3a466; --sky-6:#efbc69; --sky-7:#f7d179; --sky-8:#fce79a;
@@ -112,6 +113,7 @@
 /* ---------- the main pack ---------- */
 
 /* Scary: the Halloween night, lit by candles instead of pumpkins. */
+:root[data-theme="scary"] { --glass: rgba(18, 10, 32, .44); --glass-hi: rgba(220, 200, 255, .2); }
 :root[data-theme="scary"] {
   --sky-0:#08060f; --sky-1:#0f0a1b; --sky-2:#170f29; --sky-3:#211436; --sky-4:#2c1843;
   --sky-5:#3a1c4c; --sky-6:#4c2350; --sky-7:#6a3048; --sky-8:#8e4a3a;
@@ -126,18 +128,21 @@
 
 /* Christmas: pine-green panels, a red the colour of Santa's coat. */
 :root[data-theme="christmas"] {
-  --sky-0:#0c1230; --sky-1:#121a40; --sky-2:#1a2452; --sky-3:#232f66; --sky-4:#2e3c7a;
-  --sky-5:#3b4c8f; --sky-6:#5064a6; --sky-7:#6c80bc; --sky-8:#93a6d6;
-  --wood-5:#d8f2e2; --wood-4:#5fa882; --wood-3:#234a3c; --wood-2:#1b3c30; --wood-1:#122a22; --wood-0:#0a1a14;
-  --paper-5:#fffaf0; --paper-4:#f6ecd6; --paper-3:#e2d2ac; --paper-2:#bfa57a;
-  --slate-4:#7aa08e; --slate-3:#2c4a3e; --slate-2:#1c3329; --slate-1:#11221b; --slate-0:#08140f;
-  --brass-5:#ffe2dc; --brass-4:#ff8a7a; --brass-3:#ef4a3a; --brass-2:#b8281e; --brass-1:#6e1410; --brass-0:#2a0604;
-  --key:#3f7d5e; --key-hi:#72b88f; --key-lo:#255140;
+  /* from the palette: gold #A8753E, red #920110, pine #1C543F, sage #334B3D, night green #101D16 */
+  --sky-0:#0a1230; --sky-1:#142048; --sky-2:#243068; --sky-3:#2e3a78; --sky-4:#3e4888;
+  --sky-5:#525a98; --sky-6:#6e6aa8; --sky-7:#8a7ab4; --sky-8:#9a88b8;
+  --wood-5:#e6efe8; --wood-4:#4f7a62; --wood-3:#1C543F; --wood-2:#163f30; --wood-1:#0f2a20; --wood-0:#101D16;
+  --paper-5:#fffaf0; --paper-4:#f6ecd6; --paper-3:#e6d4ae; --paper-2:#c4a676;
+  --slate-4:#8aa496; --slate-3:#334B3D; --slate-2:#22362c; --slate-1:#16251d; --slate-0:#101D16;
+  --brass-5:#fbe8c4; --brass-4:#e8c07a; --brass-3:#d4a35a; --brass-2:#A8753E; --brass-1:#6a4622; --brass-0:#2a1a08;
+  --key:#920110; --key-hi:#d0343c; --key-lo:#5e000a;
   --ground-4:#ffffff; --ground-3:#eef4ff; --ground-2:#cddcf2; --ground-1:#a8bee0; --ground-0:#7a92c0;
-  --ink:#06100c; --scan:0;
+  --ink:#0a0406; --scan:0;
+  --glass: rgba(16, 29, 22, .46); --glass-hi: rgba(255, 236, 200, .22);
 }
 
 /* Sakura: a pastel spring sky, berry panels, a gold accent. */
+:root[data-theme="sakura"] { --glass: rgba(80, 24, 60, .44); --glass-hi: rgba(255, 220, 236, .28); }
 :root[data-theme="sakura"] {
   --sky-0:#7fb8ea; --sky-1:#8fc2ee; --sky-2:#a0ccf1; --sky-3:#b2d5f3; --sky-4:#c4ddf3;
   --sky-5:#d8e2f2; --sky-6:#ead9ec; --sky-7:#f8dbe6; --sky-8:#ffe6ee;
@@ -153,15 +158,17 @@
 /* Panda: a misty green morning, charcoal-and-white panels like the
    panda itself, a warm lantern amber. */
 :root[data-theme="panda"] {
-  --sky-0:#6fae9e; --sky-1:#80b9a8; --sky-2:#92c4b2; --sky-3:#a6cfbe; --sky-4:#b9d9c9;
-  --sky-5:#cce3d4; --sky-6:#dcebdf; --sky-7:#eaf3ea; --sky-8:#f6faf0;
-  --wood-5:#e6e8ee; --wood-4:#6e7684; --wood-3:#2f343e; --wood-2:#262a33; --wood-1:#1b1e25; --wood-0:#111318;
-  --paper-5:#fffdf6; --paper-4:#f4efe0; --paper-3:#ddd4bc; --paper-2:#b8ab8a;
-  --slate-4:#8a93a2; --slate-3:#3a404c; --slate-2:#2a2f38; --slate-1:#1c2027; --slate-0:#101317;
-  --brass-5:#fff2c8; --brass-4:#ffd27a; --brass-3:#ffb43a; --brass-2:#c97a10; --brass-1:#7a4406; --brass-0:#2e1802;
-  --key:#4a525e; --key-hi:#7d8796; --key-lo:#30363f;
+  /* bamboo greens for the keys, a red-lantern accent, jade panels */
+  --sky-0:#8ccab8; --sky-1:#aad8c6; --sky-2:#cce6d6; --sky-3:#d8ecdc; --sky-4:#e2f0e0;
+  --sky-5:#e6f2e2; --sky-6:#eef4e4; --sky-7:#f4f6e2; --sky-8:#fff2d8;
+  --wood-5:#e6f4ea; --wood-4:#5e9a7a; --wood-3:#1f4a3c; --wood-2:#183c30; --wood-1:#112c24; --wood-0:#0a1c16;
+  --paper-5:#fffdf4; --paper-4:#f4f0dc; --paper-3:#ded6b8; --paper-2:#b9ad86;
+  --slate-4:#86ac98; --slate-3:#2a4a3e; --slate-2:#1e382e; --slate-1:#142820; --slate-0:#0c1a14;
+  --brass-5:#ffe0d2; --brass-4:#ff9a78; --brass-3:#ec5a3a; --brass-2:#b83a22; --brass-1:#6e1e10; --brass-0:#2a0a04;
+  --key:#3e7d4e; --key-hi:#72b47c; --key-lo:#265a34;
   --ground-4:#b8e08a; --ground-3:#8cc46a; --ground-2:#6aa452; --ground-1:#4e8a40; --ground-0:#3a6e30;
-  --ink:#0c0e12; --scan:0;
+  --ink:#08130e; --scan:0;
+  --glass: rgba(14, 44, 32, .46); --glass-hi: rgba(255, 255, 240, .24);
 }
 
 
@@ -1440,4 +1447,174 @@
   .admin-swatch { width: 40px; height: 40px; }
   .admin-default { grid-column: 2; }
   .admin-toggle { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* ============================================================
+   MAIN PACK — illustrated scenes and the floating glass layout.
+   Everything below applies only to :root[data-pack="main"]; the
+   classic pack keeps the solid board it was designed with.
+   ============================================================ */
+
+/* ---------- the illustrated scene ---------- */
+svg.smooth, svg.smooth * { shape-rendering: geometricPrecision; }
+.s-sky { position: absolute; inset: 0; }
+.s-layer { position: absolute; left: -3%; right: -3%; pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * var(--dx, 0px)), calc(var(--my, 0) * var(--dy, 0px)), 0);
+  transition: transform 700ms var(--ease-out); }
+.s-layer > svg.s-fill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.s-thing { position: absolute; pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * var(--dx, 0px)), calc(var(--my, 0) * var(--dy, 0px)), 0);
+  transition: transform 700ms var(--ease-out); }
+.s-thing > svg { height: 100%; width: auto; display: block; overflow: visible; }
+.s-flip > svg { transform: scaleX(-1); }
+.s-glow { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.s-orb { position: absolute; transform: translate3d(calc(var(--mx, 0) * var(--dx, 0px)), calc(var(--my, 0) * var(--dy, 0px)), 0);
+  transition: transform 700ms var(--ease-out); }
+.s-orb > svg { position: relative; width: 100%; height: 100%; display: block; }
+.s-orb-halo { position: absolute; inset: -150%; border-radius: 50%; animation: halo 7s ease-in-out infinite alternate; }
+.s-stars { position: absolute; inset: 0 0 45% 0; }
+.s-stars i { position: absolute; border-radius: 50%; opacity: .8; animation: twinkle var(--tw, 3s) ease-in-out infinite alternate; animation-delay: var(--td, 0s); }
+.s-stars i.big { box-shadow: 0 0 6px 1px rgba(255, 255, 255, .6); }
+.s-cloud { position: absolute; animation: s-drift var(--drift, 60s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.s-cloud > svg { width: 100%; height: auto; display: block; }
+@keyframes s-drift { from { translate: -4vw 0; } to { translate: 4vw 0; } }
+.s-mist { position: absolute; left: -10%; right: -10%; pointer-events: none; filter: blur(6px);
+  animation: s-drift 30s ease-in-out infinite alternate; }
+.s-mist.slow { animation-duration: 46s; animation-direction: alternate-reverse; }
+.s-lights { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.s-lights i { position: absolute; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 2px var(--c), 0 0 16px 4px color-mix(in srgb, var(--c) 40%, transparent);
+  animation: s-float var(--dur, 9s) ease-in-out infinite alternate, s-pulse var(--glow-t, 2.4s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s), var(--delay, 0s); }
+@keyframes s-float { from { transform: translate(0, 0); } to { transform: translate(var(--mx2, 20px), var(--my2, -30px)); } }
+@keyframes s-pulse { from { opacity: .15; } to { opacity: 1; } }
+.s-pond { position: absolute; left: 30%; right: 18%; top: 10%; bottom: 0; border-radius: 50%;
+  background: linear-gradient(180deg, #cfe4f6, #a6cdee 60%, #8fbce6); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7); opacity: .9; }
+.s-flyer { position: absolute; left: 0; animation: s-fly var(--dur, 30s) linear infinite; animation-delay: var(--delay, 0s); }
+.s-flyer > svg { width: 100%; height: auto; display: block; }
+@keyframes s-fly { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
+.s-wing { animation: s-flap 340ms ease-in-out infinite alternate; transform-origin: 50% 70%; transform-box: fill-box; }
+@keyframes s-flap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+.s-flicker { animation: s-flick 2600ms ease-in-out infinite alternate; }
+@keyframes s-flick { 0% { opacity: .75; } 40% { opacity: 1; } 55% { opacity: .82; } 100% { opacity: .95; } }
+.s-flame { animation: s-flame 900ms ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+@keyframes s-flame { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.9, 1.12) skewX(3deg); } }
+.s-bulb { animation: s-bulb 1800ms ease-in-out infinite alternate; }
+.s-bulb.alt { animation-delay: -900ms; }
+@keyframes s-bulb { from { opacity: .45; } to { opacity: 1; } }
+.s-star-top { animation: s-flick 2s ease-in-out infinite alternate; }
+.s-smoke { animation: s-smoke 4s ease-in-out infinite alternate; }
+@keyframes s-smoke { from { transform: translate(0, 2px); opacity: .6; } to { transform: translate(3px, -3px); opacity: 1; } }
+.s-sway { transform-origin: 50% 0; animation: s-sway 3.4s ease-in-out infinite alternate; }
+.s-sway.alt { animation-delay: -1.7s; }
+@keyframes s-sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+:root[data-pack="main"] .bloom { display: none; }
+:root[data-pack="main"] .flake i { border-radius: 50%; }
+:root[data-pack="main"] .leaf svg { overflow: visible; }
+
+/* ---------- Santa's sleigh ride ---------- */
+.s-sleigh { position: fixed; z-index: var(--z-weather); left: 0; top: 12vh; width: min(70vw, 420px); pointer-events: none;
+  animation: s-sleigh 11s cubic-bezier(.45, .05, .55, .95) 1 forwards; }
+.s-sleigh > svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
+@keyframes s-sleigh {
+  0% { transform: translate(-75vw, 10vh) rotate(-4deg); }
+  50% { transform: translate(20vw, 0) rotate(-1deg); }
+  100% { transform: translate(110vw, -6vh) rotate(-5deg); }
+}
+.s-gallop .leg-a { animation: s-legs 300ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.s-gallop .leg-b { animation: s-legs 300ms ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: 50% 0; }
+.s-gallop.alt .leg-a, .s-gallop.alt .leg-b { animation-delay: -150ms; }
+@keyframes s-legs { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.s-wave { animation: s-wave 500ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 100%; }
+@keyframes s-wave { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.s-trail circle { animation: s-pulse 600ms ease-in-out infinite alternate; }
+
+/* ---------- smooth critters ---------- */
+.actor svg.pixel-art.smooth, .cheer-critter svg.pixel-art.smooth { shape-rendering: geometricPrecision; image-rendering: auto; }
+.actor[data-moving="true"] :not(.gait-ghost) > svg.smooth { transform-origin: 50% 100%; animation: s-waddle 340ms ease-in-out infinite alternate; }
+@keyframes s-waddle { from { rotate: -5deg; } to { rotate: 5deg; } }
+:root[data-pack="main"] .actor .gait-ghost > svg { animation-timing-function: ease-in-out; filter: drop-shadow(0 0 6px rgba(220, 210, 255, .55)); }
+
+/* ---------- the floating glass layout ---------- */
+:root[data-pack="main"] {
+  --glass-line: rgba(255, 255, 255, .22);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+  --radius: 12px;
+}
+.key-icon { display: none; }
+:root[data-pack="main"] .key-icon { display: block; width: 24px; height: 22px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+:root[data-pack="main"] .key-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root[data-pack="main"] .key-fire:not(:disabled) .shackle { transform: translate(0, -3px) rotate(22deg); transform-origin: 15px 10px; transition: transform 200ms var(--ease-back); }
+
+/* glass: everything that used to be a solid plate */
+:root[data-pack="main"] :is(.home.frame, .panel.frame, .legal.frame, .status-bar.frame, .rail .card, .row, .reel, .toolbar .gauge, .status-gauges .gauge, .daily-note) {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+/* dialogs and the menu read over anything: a much deeper tint */
+:root[data-pack="main"] .dialog-panel.frame {
+  background: color-mix(in srgb, var(--wood-0) 82%, transparent); border: 1px solid var(--glass-line); border-radius: 20px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 50px rgba(0, 0, 0, .45);
+}
+:root[data-pack="main"] .menu-head { background: transparent; border-bottom: 1px solid var(--glass-line); box-shadow: none;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+:root[data-pack="main"] .overlay { background: rgba(6, 4, 14, .45); }
+:root[data-pack="main"] .rail .card.parchment { color: var(--paper-5); }
+:root[data-pack="main"] .rail .card .eyebrow.on-paper, :root[data-pack="main"] .rail .card .hold-tip { color: var(--brass-4); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+:root[data-pack="main"] .home.frame .inset { background: rgba(0, 0, 0, .2); border: 1px solid var(--glass-line); border-radius: var(--radius); box-shadow: none; }
+
+/* labels float over the scene: a soft dark halo keeps them readable */
+:root[data-pack="main"] :is(.eyebrow, .masthead-title, .ledger-empty, .board-head .eyebrow) { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 10px rgba(0, 0, 0, .35); }
+:root[data-pack="main"] .eyebrow { color: #fffaf0; }
+
+/* the board itself disappears: only its contents float */
+:root[data-pack="main"] .board.frame { background: none; border: 0; box-shadow: none; padding: 0; gap: 10px; }
+:root[data-pack="main"] .board-head { padding: 0 6px; }
+:root[data-pack="main"] .ledger.inset { background: none; border: 0; box-shadow: none; padding: 2px 0; gap: 8px; scrollbar-width: none; }
+:root[data-pack="main"] .ledger::-webkit-scrollbar { width: 0; }
+:root[data-pack="main"] .row { padding: 7px 8px 7px 10px; }
+:root[data-pack="main"] .row:is(button):hover { background: color-mix(in srgb, var(--glass) 70%, rgba(255, 255, 255, .2)); }
+:root[data-pack="main"] .row.is-win { background: color-mix(in srgb, var(--brass-2) 70%, transparent); border-color: var(--brass-4); box-shadow: inset 0 1px 0 var(--brass-4), 0 0 24px -4px var(--glow); }
+:root[data-pack="main"] .digit { border-width: 2px; border-radius: 6px; }
+:root[data-pack="main"] .bars { background: rgba(0, 0, 0, .42); border: 1px solid rgba(255, 255, 255, .14); border-radius: 9px; }
+:root[data-pack="main"] .readout.parchment { background: var(--glass); color: var(--rose-4); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: none; }
+
+/* the code slots float on their own */
+:root[data-pack="main"] .reels-well { background: none; padding: 4px 0 2px; }
+:root[data-pack="main"] .reel { border-radius: 14px; }
+:root[data-pack="main"] .reel[aria-current="true"] { background: var(--glass); border: 2px solid var(--brass-3); box-shadow: 0 0 22px var(--glow), inset 0 1px 0 var(--glass-hi); }
+:root[data-pack="main"] .reel-face { text-shadow: 0 3px 0 rgba(0, 0, 0, .55); }
+
+/* the key tray */
+:root[data-pack="main"] .board-controls {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 22px; padding: 12px 12px 14px;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 -6px 30px rgba(0, 0, 0, .18);
+}
+/* two rows: 1-5 and erase, 6-0 and crack */
+:root[data-pack="main"] .keypad { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+:root[data-pack="main"] .key-erase { grid-column: 6; grid-row: 1; }
+:root[data-pack="main"] .key-fire { grid-column: 6; grid-row: 2; }
+:root[data-pack="main"] .key-erase, :root[data-pack="main"] .key-fire { display: grid; place-items: center; padding: 0; }
+:root[data-pack="main"] :is(.key, .btn, .btn-wood, .btn-quiet, .menu-btn, .note, .field) { border-width: 2px; border-radius: 9px; }
+:root[data-pack="main"] .key-fire:disabled { background: rgba(0, 0, 0, .3); color: rgba(255, 255, 255, .45); box-shadow: inset 0 2px 0 rgba(0, 0, 0, .3); }
+:root[data-pack="main"] .board-extra { border-radius: 10px; }
+
+/* phones: the tray runs edge to edge along the bottom, like a dock */
+@media (max-width: 639px) {
+  :root[data-pack="main"] .shell { padding-bottom: 0; }
+  :root[data-pack="main"] .board-controls {
+    margin: 0 calc(-1 * max(env(safe-area-inset-left), var(--gutter))) 0;
+    border-radius: 24px 24px 0 0; border-bottom: 0;
+    padding: 10px 12px max(env(safe-area-inset-bottom), 16px);
+  }
+  :root[data-pack="main"] .board-controls .reels-well { margin-bottom: 2px; }
+  :root[data-pack="main"] .key, :root[data-pack="main"] .key-erase, :root[data-pack="main"] .key-fire { height: 48px; }
+  :root[data-pack="main"] .row .digit { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-sleigh, .s-lights, .s-flyer { display: none !important; }
+  .s-layer, .s-thing, .s-orb { transform: none !important; }
 }

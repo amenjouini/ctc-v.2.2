@@ -14,7 +14,7 @@ import { Reels } from "@/components/Reels";
 import { useDraft, useGameKeys } from "@/hooks/useDraft";
 import { readName, saveName } from "@/hooks/usePlayerName";
 import { hasSeat, useRoom, type RoomError } from "@/hooks/useRoom";
-import type { Theme } from "@/hooks/useTheme";
+import { floats, type Theme } from "@/hooks/useTheme";
 import { errorText, triesText, useLang, useT, verdictText, type Key, type T } from "@/i18n";
 
 /** Their best result so far — the pressure gauge. Deliberately the BEST,
@@ -322,7 +322,8 @@ export function Room({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
 
           <main className="shell-stage stage-room" data-tab={tab}>
             <section className="frame board board-mine" aria-label={t("your_hunt")}>
-              <Critters theme={theme} say={unheard && !chatOpen ? unheard : null} onHeard={markRead} />
+              <Critters theme={theme} say={unheard && !chatOpen ? unheard : null} onHeard={markRead}
+                table={floats(theme) ? ".board-controls" : undefined} />
               <div className="board-log">
                 <div className="board-head">
                   <p className="eyebrow">{settingSecret ? t("your_secret") : t("your_hunt")}</p>

@@ -8,7 +8,7 @@ export type { CritterKind };
 
 /** The critters that live in each theme (shared/themes.ts). */
 export const CRITTERS_FOR = (theme: Theme) => THEME_INFO[theme].critters as readonly CritterKind[];
-/** One of them, at random: Christmas sends Santa or a reindeer. */
+/** One of them, at random. */
 export const critterFor = (theme: Theme): CritterKind => {
   const list = CRITTERS_FOR(theme);
   return list[Math.floor(Math.random() * list.length)];

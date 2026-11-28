@@ -1,367 +1,170 @@
-import { useMemo, type CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Cloud, Glow, Layer, Lights, Mist, Orb, Range, Sky, Stars, Thing } from "./kit";
 import {
-  CLOUD_BIG, CLOUD_SMALL, CROSS, Cloud, DEAD_TREE, Disc, Ground, HOUSE, Haze, Motes, PUMPKIN, Prop,
-  ROUND_TREE, Ridge, SNOW_PINE, STREAK, Sprite, Stars, TOMB, profile, Glints, Bat,
-} from "@/scene/kit";
+  Bamboo, Barn, Bat, Cabin, Candles, CherryTree, Crow, DeadTree, Fence, Grave, HauntedHouse, HayBale,
+  LampPost, Lantern, Pavilion, Pine, RoundTree, StoneLantern, Torii, Village, XmasTree,
+} from "./props";
 
 /* ============================================================
-   The main pack: the five themes players get by default.
-   Same kit and the same rules as the classic scenes: art pixels at a
-   fixed size, ridges that repeat sideways, haze for depth.
+   The main pack: five illustrated places, one look each.
+
+   Composition, bottom up: the near ground (covered by the key tray on
+   a phone), then the middle ground where the props stand (seen between
+   the guesses and the keys), then far ranges and the sky. Key props sit
+   between 24vh and 40vh from the bottom so a phone still shows them.
    ============================================================ */
 
-/* ---------- sprites of the main pack ---------- */
-
-const CANDLES = [
-  "..f.......f..",
-  ".fFf.....fFf.",
-  "..k...f...k..",
-  ".www.fFf.www.",
-  ".wws..k..wws.",
-  ".wws.www.wws.",
-  ".wwswwwswwws.",
-  ".wwswwwswwws.",
-  "sssssssssssss",
-];
-const CROW_PERCHED = [
-  "......xx...",
-  ".....xxebb.",
-  "....xxxx...",
-  "..xxxxxx...",
-  ".xxxxxxx...",
-  "xxxxxxx....",
-  "x...k.k....",
-];
-const CROW_UP = [
-  "x.........x",
-  "xx.......xx",
-  ".xxx.x.xxx.",
-  "...xxxxx...",
-  ".....eb....",
-];
-const CROW_DOWN = [
-  "...........",
-  "....xxx....",
-  "..xxxxxxx..",
-  ".xxx.eb.xxx",
-  "xx.......xx",
-];
-const XMAS_HOUSE = [
-  "....ssssss....",
-  "..ssssssssss..",
-  ".ssssssssssss.",
-  "ssrrrrrrrrrrss",
-  ".rRRRRRRRRRRr.",
-  ".wwwwwwwwwwww.",
-  ".wyywwwwwwyyw.",
-  ".wyywwddwwyyw.",
-  ".wwwwwddwwwww.",
-  ".WWWWWddWWWWW.",
-];
-const XMAS_TREE = [
-  "......y......",
-  ".....yYy.....",
-  "......g......",
-  ".....sgs.....",
-  "....gggrg....",
-  "...sgbgggs...",
-  ".....ggg.....",
-  "....gyggGg...",
-  "...gggggrGg..",
-  "..sgggbgggGs.",
-  "....gggggG...",
-  "...ggrgggyGg.",
-  "..gggggbgggGg",
-  ".sgygggggrgGs",
-  "ggggggggggggG",
-  ".....ttt.....",
-  ".....ttt.....",
-];
-const GIFTS = [
-  "....yy.......",
-  "..rryyrr.....",
-  "..rrrrrr.bbyb",
-  "..yyyyyy.bbyb",
-  "..rryyrr.yyyy",
-  "..rryyrr.bbyb",
-  "..RRRRRR.BBYB",
-];
-const SLEIGH = [
-  ".x.x....x.x....x.x............",
-  "..xx.....xx.....xx.........x..",
-  ".xxxxx..xxxxx..xxxxx......xx..",
-  "xxxxx..xxxxx..xxxxx..xxxxxxx..",
-  ".x.x...x.x....x.x....xxxxxxxx.",
-  "......................xxxxxx..",
-  "........................x..x..",
-];
-const BLOSSOM = [
-  "....hhhh.....",
-  "..hhpppphh...",
-  ".hpppppppps..",
-  "hpppphpppppss",
-  "hppppppphppss",
-  ".pppppppppss.",
-  "..spppppssp..",
-  "....sstss....",
-  "......t......",
-  ".....tt......",
-  ".....t.......",
-  ".....tt......",
-  "....ttt......",
-];
-const TORII = [
-  "kkkkkkkkkkkkkkkk",
-  ".rrrrrrrrrrrrrr.",
-  "..RRRRRRRRRRRR..",
-  "...rr......rr...",
-  "..rrrrrrrrrrrr..",
-  "...rr..rr..rr...",
-  "...rr......rr...",
-  "...rr......rr...",
-  "...rr......rr...",
-  "...rr......rr...",
-  "...rr......rr...",
-  "...rr......rr...",
-  "..kkkk....kkkk..",
-];
-const BAMBOO = [
-  ".l.....",
-  "lll....",
-  ".bB.l..",
-  ".bBlll.",
-  ".bB....",
-  ".nn....",
-  ".bB....",
-  "lbB....",
-  "lll....",
-  ".bB....",
-  ".nn..l.",
-  ".bB.lll",
-  ".bBl...",
-  ".bB....",
-  ".bB....",
-  ".nn....",
-  ".bB....",
-  ".bB....",
-  ".bB....",
-];
-const LANTERN = [
-  "..k..",
-  ".rrr.",
-  "rYyyr",
-  "ryYyr",
-  "rYyyr",
-  ".rrr.",
-  "..k..",
-];
-
-/** A crow crossing the sky, wings beating like the bats'. */
-function Crow({ P, top, dur, delay }: { P: number; top: string; dur: number; delay: number }) {
-  const pal = { x: "#14101c", e: "#c8ff5a", b: "#3a3440" };
+/** Something flying across the sky on a loop. */
+function Flyer({ top, dur, delay, w, children }: { top: string; dur: number; delay: number; w: number; children: ReactNode }) {
   return (
-    <div className="bat" style={{ position: "absolute", top, left: 0, animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
-      <div style={{ position: "relative", width: 11 * P, height: 5 * P }}>
-        <Sprite className="bat-wing-up" rows={CROW_UP} pal={pal} P={P} style={{ position: "absolute", inset: 0 }} />
-        <Sprite className="bat-wing-down" rows={CROW_DOWN} pal={pal} P={P} style={{ position: "absolute", inset: 0 }} />
-      </div>
-    </div>
+    <div className="s-flyer" style={{ top, width: `${w}vh`, "--dur": `${dur}s`, "--delay": `${delay}s` } as CSSProperties}>{children}</div>
   );
 }
 
-function Glow({ P, color, size = 12 }: { P: number; color: string; size?: number }) {
-  return <span className="pumpkin-glow" style={{ position: "absolute", inset: -size * P, background: `radial-gradient(circle, ${color}, transparent 60%)` }} />;
-}
-
-/* ---------- the places ---------- */
-
-/** Scary: the graveyard under the moon, lit by candles; crows on the
- *  branches and in the sky instead of jack-o'-lanterns. */
-export function Scary({ P }: { P: number }) {
-  const G = 26;
-  const far = useMemo(() => profile(160, 18, [[5, 2, 0.5], [3, 6, 0.2]], [[10, 3, 0.1]]), []);
-  const mid = useMemo(() => profile(128, 14, [[5, 2, 0.15], [2, 5, 0.6]]), []);
-  const near = useMemo(() => profile(96, 6, [[2, 3, 0.4]]), []);
-  const house = { x: "#0e0818", y: "#ffb84a", z: "#2a1530" };
-  const tree = { x: "#0b0612" };
-  const stone = { l: "#6f6884", s: "#4e4860", d: "#36304a" };
-  const crow = { x: "#14101c", e: "#c8ff5a", b: "#3a3440", k: "#3a3440" };
-  const candles = { w: "#e8e0c8", s: "#9e9480", f: "#ffd25a", F: "#ff8a2a", k: "#2a2430" };
-  const fenceH = 18;
+/* ---------- Scary: the graveyard under a huge moon ---------- */
+export function Scary() {
   return (
     <>
-      <Stars seed={31} count={50} tint="#e6dcff" />
-      <Disc P={P} r={17} core="#eef0d6" edge="#cfd2b0" spots="#d9dbbd" halo="rgba(220, 236, 200, .4)"
-        style={{ position: "absolute", left: `calc(50% - ${17 * P}px)`, top: "8%" }} depth={2} />
-      <Cloud rows={STREAK} pal={{ h: "#2a1838", w: "#1a1028", s: "#120a1c" }} P={P} top="17%" dur={180} delay={-70} opacity={0.85} />
-      <Crow P={P} top="15%" dur={26} delay={-4} />
-      <Crow P={P} top="24%" dur={34} delay={-19} />
-      <Bat P={P} top="9%" dur={36} delay={-26} />
-      <Ridge id="scary-far" P={P} height={44} heights={far} fill="#22163a" rim="#3e2a5a" bottom={(G + 10) * P} depth={4} />
-      <Haze bottom={(G + 4) * P} height={26 * P} color="#4a3a6e" strength={30} />
-      <Ridge id="scary-mid" P={P} height={52} heights={mid} fill="#140c22" rim="#2a1a40" bottom={(G + 1) * P} depth={9}
-        decos={[{ rows: DEAD_TREE, pal: tree, x: 10 }, { rows: CROW_PERCHED, pal: crow, x: 15, dy: -13 },
-          { rows: HOUSE, pal: house, x: 50, cls: { y: "hw-window" } }, { rows: DEAD_TREE, pal: tree, x: 100 },
-          { rows: CROW_PERCHED, pal: crow, x: 103, dy: -11 }]} />
-      <div className="scene-layer" style={{ bottom: (G - 1) * P, height: fenceH * P, "--depth-x": "12px" } as CSSProperties}>
-        <svg className="strip" height={fenceH * P} aria-hidden="true">
-          <defs>
-            <pattern id="scary-fence" width={8} height={fenceH} patternUnits="userSpaceOnUse" patternTransform={`scale(${P})`}>
-              <rect x={3} y={2} width={1} height={fenceH - 2} fill="#0b0612" />
-              <rect x={2} y={1} width={3} height={1} fill="#0b0612" /><rect x={3} y={0} width={1} height={1} fill="#0b0612" />
-              <rect x={0} y={6} width={8} height={1} fill="#0b0612" /><rect x={0} y={13} width={8} height={1} fill="#0b0612" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#scary-fence)" opacity="0.9" />
-        </svg>
-      </div>
-      <Ridge id="scary-near" P={P} height={20} heights={near} fill="#1a2018" rim="#2c3626" bottom={(G - 3) * P} depth={14}
-        decos={[{ rows: TOMB, pal: stone, x: 12 }, { rows: CROSS, pal: stone, x: 40 }, { rows: TOMB, pal: stone, x: 70 }]} />
-      <Ground id="scary-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-3)" band="var(--ground-2)" line="var(--ground-0)" speck="var(--ground-3)" tuft="#2f3a28" />
-      <Prop side="left" at="8%" bottom={(G - 9) * P} depth={22}>
-        <Glow P={P} color="rgba(255, 196, 90, .45)" />
-        <Sprite rows={CANDLES} pal={candles} P={P} cls={{ f: "candle-flame", F: "candle-flame" }} style={{ position: "relative" }} />
-      </Prop>
-      <Prop side="right" at="10%" bottom={(G - 15) * P} depth={24}>
-        <Glow P={P} color="rgba(255, 196, 90, .45)" />
-        <Sprite rows={CANDLES} pal={candles} P={P} cls={{ f: "candle-flame", F: "candle-flame" }} style={{ position: "relative" }} />
-      </Prop>
-      <div className="scene-layer fog" style={{ bottom: (G - 4) * P, height: 14 * P, background: "linear-gradient(to top, transparent, rgba(201, 214, 238, .13) 50%, transparent)", "--depth-x": "16px" } as CSSProperties} />
-      <div className="scene-layer fog fog-slow" style={{ bottom: (G + 6) * P, height: 10 * P, background: "linear-gradient(to top, transparent, rgba(201, 214, 238, .09) 50%, transparent)" } as CSSProperties} />
-      <Motes seed={13} count={10} top={60} bottom={92} />
+      <Sky stops={[["#0a0820", 0], ["#191338", 30], ["#2e1c52", 55], ["#53285e", 75], ["#8a3e62", 92], ["#a8506a", 100]]} />
+      <Stars seed={31} count={70} height={50} color="#efe6ff" />
+      <Orb id="sc-moon" x="58%" top="7%" size={24} core="#fbf8de" edge="#d8d2a8" halo="rgba(232, 226, 186, .42)" craters />
+      <Cloud id="sc-c1" kind="wisp" x="44%" top="20%" width={36} light="#4a3470" shade="#241a40" opacity={0.85} drift={70} />
+      <Cloud id="sc-c2" kind="wisp" x="-6%" top="32%" width={40} light="#3e2c62" shade="#20163a" opacity={0.7} drift={90} delay={-30} flip />
+      <Flyer top="16%" dur={26} delay={-4} w={4}><Bat /></Flyer>
+      <Flyer top="27%" dur={34} delay={-18} w={3}><Bat /></Flyer>
+      <Flyer top="11%" dur={42} delay={-28} w={4}><Crow fly /></Flyer>
+      <Range id="sc-far" pts={[[0, 55], [140, 40], [300, 52], [460, 34], [620, 48], [780, 30], [900, 44], [1000, 38]]}
+        height={30} bottom={34} top="#3a2560" bottomColor="#22163e" rim="#7a5aa8" depth={4} />
+      <Mist bottom={36} height={10} color="rgba(190, 160, 230, .16)" />
+      <Range id="sc-mid" pts={[[0, 40], [180, 30], [360, 46], [560, 26], [760, 40], [1000, 30]]}
+        height={24} bottom={24} top="#1e1434" bottomColor="#130c24" rim="#4a3470" depth={8} />
+      <Thing at={8} bottom={44} h={16} depth={8}><HauntedHouse id="sc-house" /></Thing>
+      <Thing at={2} side="right" bottom={38} h={20} depth={9}><DeadTree id="sc-t1" /></Thing>
+      <Thing at={14} side="right" bottom={53} h={3} depth={9}><Crow /></Thing>
+      <Thing at={-2} bottom={30} h={22} depth={11} className="s-flip"><DeadTree id="sc-t2" color="#0e0818" /></Thing>
+      <Range id="sc-near" pts={[[0, 34], [220, 24], [480, 32], [720, 22], [1000, 30]]}
+        height={34} bottom={0} top="#1c1830" bottomColor="#0c0a16" rim="#3a3058" depth={12} />
+      <Thing at={22} bottom={27} h={5} depth={12}><Grave id="sc-g1" /></Thing>
+      <Thing at={30} side="right" bottom={28} h={5.5} depth={12}><Grave id="sc-g2" cross /></Thing>
+      <Thing at={44} bottom={25} h={4} depth={12}><Grave id="sc-g3" /></Thing>
+      <Thing at={12} side="right" bottom={25} h={6} depth={13}><Candles id="sc-c" /></Thing>
+      <Thing at={6} bottom={22} h={5} depth={13}><Candles id="sc-c2" /></Thing>
+      <Mist bottom={22} height={12} color="rgba(200, 190, 240, .14)" />
+      <Mist bottom={30} height={8} color="rgba(200, 190, 240, .1)" slow />
+      <Lights seed={13} count={10} top={50} height={30} color="#b8ff7a" />
     </>
   );
 }
 
-/** Christmas: a snowed-in village at night, every window lit, a tree
- *  in the square, and the sleigh crossing the moon now and then. */
-export function Christmas({ P }: { P: number }) {
-  const G = 28;
-  const far = useMemo(() => profile(160, 16, [[4, 2, 0.3], [2, 5, 0.1]], [[14, 3, 0.2]]), []);
-  const mid = useMemo(() => profile(128, 12, [[4, 2, 0.6], [2, 6, 0.2]]), []);
-  const near = useMemo(() => profile(96, 7, [[3, 2, 0.1], [2, 5, 0.4]]), []);
-  const pine = { s: "#eaf4ff", d: "#1d4a3a", l: "#2c6a50", t: "#2a1d18" };
-  const house = { s: "#f4f8ff", r: "#6a2a22", R: "#4a1a16", w: "#7a4a36", W: "#5a3424", y: "#ffc25a", d: "#3a2018" };
-  const tree = { y: "#ffe27a", Y: "#fff6c0", g: "#2a7a4a", G: "#1c5a36", s: "#f4f8ff", r: "#ff4a4a", b: "#5ab4ff", t: "#5a3a2a" };
-  const gifts = { r: "#e8403a", R: "#a82a22", y: "#ffd24a", b: "#3a8ad8", B: "#2a6aa8", Y: "#c8a030" };
+/* ---------- Christmas: a snowy village at night ---------- */
+export function Christmas() {
   return (
     <>
-      <Stars seed={41} count={44} />
-      <Disc P={P} r={12} core="#fff8e0" edge="#e8dcb0" spots="#efe4c0" halo="rgba(255, 240, 200, .45)"
-        style={{ position: "absolute", left: `calc(70% - ${12 * P}px)`, top: "5%" }} depth={2} />
-      <Cloud rows={SLEIGH} pal={{ x: "#141a3a" }} P={P} top="9%" dur={70} delay={-12} />
-      <Ridge id="xmas-far" P={P} height={44} heights={far} fill="#9fb4dc" rim="#d8e4f8" light={-1} bottom={(G + 12) * P} depth={4} />
-      <Haze bottom={(G + 6) * P} height={24 * P} color="#c8d8f2" strength={30} />
-      <Ridge id="xmas-mid" P={P} height={34} heights={mid} fill="#dbe6f7" rim="#ffffff" light={-1} bottom={(G + 1) * P} depth={9}
-        decos={[{ rows: SNOW_PINE, pal: pine, x: 6 }, { rows: XMAS_HOUSE, pal: house, x: 18, cls: { y: "hw-window" } },
-          { rows: SNOW_PINE, pal: pine, x: 40 }, { rows: XMAS_HOUSE, pal: house, x: 60, cls: { y: "hw-window" } },
-          { rows: SNOW_PINE, pal: pine, x: 84 }, { rows: XMAS_HOUSE, pal: house, x: 98, cls: { y: "hw-window" } }, { rows: SNOW_PINE, pal: pine, x: 118 }]} />
-      <Ridge id="xmas-near" P={P} height={20} heights={near} fill="#eef4ff" rim="#ffffff" light={-1} bottom={(G - 3) * P} depth={14} />
-      <Ground id="xmas-ground" P={P} height={G} base="var(--ground-3)" top="var(--ground-4)" band="var(--ground-4)" line="var(--ground-2)" speck="var(--ground-2)" />
-      <Glints seed={18} count={16} top="86%" height="14%" />
-      <Prop side="left" at="5%" bottom={(G - 6) * P} depth={22}>
-        <Glow P={P} color="rgba(255, 220, 120, .35)" size={10} />
-        <Sprite rows={XMAS_TREE} pal={tree} P={P} cls={{ r: "tree-light", b: "tree-light alt", y: "tree-light" }} style={{ position: "relative" }} />
-      </Prop>
-      <Prop side="right" at="7%" bottom={(G - 12) * P} depth={24}><Sprite rows={GIFTS} pal={gifts} P={P} /></Prop>
+      <Sky stops={[["#0a1230", 0], ["#142048", 30], ["#243068", 55], ["#3e4888", 75], ["#6e6aa8", 90], ["#9a88b8", 100]]} />
+      <Stars seed={41} count={80} height={50} />
+      <Orb id="xm-moon" x="74%" top="6%" size={13} core="#fff4cf" edge="#f2cf7a" halo="rgba(255, 226, 150, .4)" crescent />
+      <Cloud id="xm-c1" kind="wisp" x="4%" top="24%" width={30} light="#4a5490" shade="#2a3266" opacity={0.6} drift={80} />
+      <Range id="xm-far" kind="peaks" pts={[[0, 62], [120, 40], [220, 52], [360, 16], [480, 44], [600, 30], [720, 50], [860, 22], [1000, 48]]}
+        height={34} bottom={34} top="#4a5898" bottomColor="#2a3468" rim="#9aa8e8" depth={3}
+        snow={{ line: 40, light: "#ffffff", shade: "#b8c4ee" }} />
+      <Mist bottom={36} height={9} color="rgba(180, 190, 240, .22)" />
+      <Range id="xm-mid" pts={[[0, 46], [200, 34], [420, 42], [640, 28], [840, 38], [1000, 32]]}
+        height={22} bottom={28} top="#dfe6fb" bottomColor="#a8b6e2" rim="#ffffff" depth={7}>
+      </Range>
+      <Thing at={30} side="right" bottom={44} h={4} depth={7}><Village /></Thing>
+      <Thing at={4} side="right" bottom={39} h={11} depth={8}><Pine id="xm-p1" /></Thing>
+      <Thing at={46} side="right" bottom={40} h={9} depth={8}><Pine id="xm-p2" /></Thing>
+      <Thing at={-2} bottom={36} h={13} depth={8}><Pine id="xm-p3" /></Thing>
+      <Range id="xm-near" pts={[[0, 30], [260, 20], [520, 28], [760, 18], [1000, 26]]}
+        height={32} bottom={0} top="#f2f5ff" bottomColor="#bccaee" rim="#ffffff" depth={12} />
+      <Thing at={6} bottom={26} h={15} depth={12}><Cabin id="xm-cabin" /></Thing>
+      <Thing at={6} side="right" bottom={25} h={21} depth={13}><XmasTree id="xm-tree" /></Thing>
+      <Thing at={38} bottom={25} h={9} depth={13}><LampPost id="xm-lamp" /></Thing>
+      <Glow x="50%" y="70%" size="70vh" color="rgba(255, 200, 120, .16)" />
     </>
   );
 }
 
-/** Sakura: spring in full bloom, a snow-capped peak far off, a torii
- *  gate on the path, petals on the wind. */
-export function Sakura({ P }: { P: number }) {
-  const G = 26;
-  const far = useMemo(() => profile(160, 10, [[2, 3, 0.2]], [[46, 1, 0.5]]), []);
-  const mid = useMemo(() => profile(128, 14, [[5, 2, 0.3], [3, 5, 0.1]]), []);
-  const near = useMemo(() => profile(96, 8, [[3, 3, 0.2], [2, 6, 0.5]]), []);
-  const blossom = { h: "#ffd6e4", p: "#ff9ec0", s: "#e06a98", t: "#5a3a3a" };
-  const blossomDeep = { h: "#ffb8d0", p: "#f07aa6", s: "#c04a7a", t: "#4a2e2e" };
-  const torii = { k: "#2a1a1a", r: "#d8333a", R: "#9e1f24" };
+/* ---------- Sakura: spring in bloom by the water ---------- */
+export function Sakura() {
   return (
     <>
-      <Cloud rows={CLOUD_BIG} pal={{ h: "#ffffff", w: "#fff6fa", s: "#f2d6e2" }} P={P} top="10%" dur={180} delay={-30} opacity={0.9} />
-      <Cloud rows={CLOUD_SMALL} pal={{ h: "#ffffff", w: "#fff6fa", s: "#f2d6e2" }} P={P} top="22%" dur={220} delay={-140} opacity={0.85} />
-      <Disc P={P} r={10} core="#fff6ea" edge="#ffd8c0" halo="rgba(255, 226, 210, .6)"
-        style={{ position: "absolute", left: `calc(30% - ${10 * P}px)`, top: "4%" }} depth={2} />
-      <Ridge id="sakura-far" P={P} height={58} heights={far} fill="#b4a4d6" rim="#d6c8ee" light={-1}
-        caps={{ from: 40, snow: "#ffffff", shade: "#e2dcf2" }} bottom={(G + 12) * P} depth={4} />
-      <Haze bottom={(G + 6) * P} height={26 * P} color="#ffe6ee" strength={45} />
-      <Ridge id="sakura-mid" P={P} height={40} heights={mid} fill="#8fcf72" rim="#b8e69a" light={-1} bottom={(G + 2) * P} depth={9}
-        decos={[{ rows: BLOSSOM, pal: blossom, x: 8 }, { rows: BLOSSOM, pal: blossom, x: 26 }, { rows: BLOSSOM, pal: blossomDeep, x: 52 },
-          { rows: BLOSSOM, pal: blossom, x: 80 }, { rows: BLOSSOM, pal: blossomDeep, x: 104 }]} />
-      <Ridge id="sakura-near" P={P} height={26} heights={near} fill="#6ab452" rim="#8fd070" light={-1} bottom={(G - 3) * P} depth={14}
-        decos={[{ rows: BLOSSOM, pal: blossomDeep, x: 30 }, { rows: BLOSSOM, pal: blossom, x: 70 }]} />
-      <Ground id="sakura-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-4)" band="var(--ground-3)" line="var(--ground-0)" speck="#ffb3cc" tuft="#5a9a44" />
-      <Prop side="right" at="6%" bottom={(G - 8) * P} depth={22}><Sprite rows={TORII} pal={torii} P={P} /></Prop>
-      <Prop side="left" at="4%" bottom={(G - 6) * P} depth={22}><Sprite rows={BLOSSOM} pal={blossom} P={P} /></Prop>
+      <Sky stops={[["#6fa8e6", 0], ["#93c2f0", 28], ["#bcd8f4", 52], ["#e2e6f4", 72], ["#ffe2e8", 88], ["#ffd2dc", 100]]} />
+      <Orb id="sk-sun" x="16%" top="5%" size={10} core="#fffdf2" edge="#ffe8c8" halo="rgba(255, 240, 214, .7)" />
+      <Cloud id="sk-c1" x="58%" top="9%" width={40} light="#ffffff" shade="#f6d8e6" drift={90} />
+      <Cloud id="sk-c2" kind="small" x="-4%" top="22%" width={26} light="#ffffff" shade="#f2d6e4" drift={70} delay={-20} />
+      <Cloud id="sk-c3" kind="wisp" x="40%" top="30%" width={30} light="#ffffff" shade="#ecdcef" opacity={0.85} drift={110} delay={-50} />
+      <Range id="sk-fuji" kind="peaks" pts={[[0, 80], [180, 72], [380, 58], [470, 20], [520, 16], [570, 21], [660, 58], [860, 72], [1000, 78]]}
+        height={36} bottom={32} top="#a8b8e6" bottomColor="#c8d0ee" rim="#e8ecfb" depth={3}
+        snow={{ line: 34, light: "#ffffff", shade: "#dfe4f6" }} />
+      <Mist bottom={32} height={10} color="rgba(255, 236, 244, .45)" />
+      <Range id="sk-mid" pts={[[0, 40], [200, 30], [420, 40], [650, 26], [850, 36], [1000, 30]]}
+        height={20} bottom={26} top="#a6dc8a" bottomColor="#78bf62" rim="#d4f2b8" depth={7} />
+      <Layer bottom={24} height={6} depth={9}>
+        <div className="s-pond" />
+      </Layer>
+      <Thing at={-4} bottom={32} h={18} depth={9}><CherryTree id="sk-t1" /></Thing>
+      <Thing at={-6} side="right" bottom={33} h={22} depth={9}><CherryTree id="sk-t2" tone="deep" /></Thing>
+      <Thing at={34} bottom={36} h={10} depth={8}><CherryTree id="sk-t3" /></Thing>
+      <Thing at={16} side="right" bottom={30} h={13} depth={10}><Torii id="sk-torii" /></Thing>
+      <Range id="sk-near" pts={[[0, 32], [240, 22], [500, 30], [760, 20], [1000, 28]]}
+        height={30} bottom={0} top="#8ed072" bottomColor="#5aa04e" rim="#c4ec9e" depth={12} />
+      <Thing at={22} bottom={24} h={6} depth={12}><StoneLantern id="sk-lantern" /></Thing>
+      <Lights seed={19} count={8} top={30} height={40} color="#fff0f6" size={3} />
     </>
   );
 }
 
-/** Panda: a misty bamboo forest in the hills, paper lanterns, the
- *  morning light coming through. */
-export function Panda({ P }: { P: number }) {
-  const G = 26;
-  const far = useMemo(() => profile(160, 14, [[3, 3, 0.1]], [[30, 4, 0.2], [18, 7, 0.55]]), []);
-  const mid = useMemo(() => profile(128, 14, [[5, 2, 0.7], [3, 5, 0.2]]), []);
-  const near = useMemo(() => profile(96, 8, [[3, 3, 0.6], [2, 7, 0.1]]), []);
-  const bamboo = { b: "#5aa04a", B: "#3e7a36", n: "#2e5a2a", l: "#7ac85a" };
-  const bambooFar = { b: "#4a8a5a", B: "#3a6e4a", n: "#2e5a3e", l: "#5aa46a" };
-  const lantern = { k: "#2a1a14", r: "#c8402b", Y: "#fff0b0", y: "#ffc25a" };
+/* ---------- Autumn: golden fields in the late sun ---------- */
+export function Autumn() {
   return (
     <>
-      <Disc P={P} r={13} core="#fffbe8" edge="#ffe8b0" halo="rgba(255, 244, 210, .6)"
-        style={{ position: "absolute", left: `calc(24% - ${13 * P}px)`, top: "5%" }} depth={2} />
-      <Cloud rows={STREAK} pal={{ h: "#ffffff", w: "#eef6ee", s: "#d4e6d6" }} P={P} top="18%" dur={220} delay={-60} opacity={0.8} />
-      <Ridge id="panda-far" P={P} height={60} heights={far} fill="#9ec4b0" rim="#c6e2d2" light={-1} bottom={(G + 14) * P} depth={4} />
-      <Haze bottom={(G + 6) * P} height={34 * P} color="#eef6ee" strength={55} />
-      <Ridge id="panda-mid" P={P} height={44} heights={mid} fill="#5e9a6a" rim="#8cc49a" light={-1} bottom={(G + 2) * P} depth={9}
-        decos={[{ rows: BAMBOO, pal: bambooFar, x: 6 }, { rows: BAMBOO, pal: bambooFar, x: 11 }, { rows: BAMBOO, pal: bambooFar, x: 38 },
-          { rows: BAMBOO, pal: bambooFar, x: 64 }, { rows: BAMBOO, pal: bambooFar, x: 69 }, { rows: BAMBOO, pal: bambooFar, x: 98 }, { rows: BAMBOO, pal: bambooFar, x: 116 }]} />
-      <Ridge id="panda-near" P={P} height={30} heights={near} fill="#3e7a46" rim="#5aa05e" light={-1} bottom={(G - 3) * P} depth={14}
-        decos={[{ rows: BAMBOO, pal: bamboo, x: 14 }, { rows: BAMBOO, pal: bamboo, x: 19 }, { rows: BAMBOO, pal: bamboo, x: 58 }, { rows: BAMBOO, pal: bamboo, x: 84 }]} />
-      <Ground id="panda-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-4)" band="var(--ground-3)" line="var(--ground-0)" speck="var(--ground-2)" tuft="#4a8a3e" />
-      <Prop side="left" at="9%" bottom={(G - 2) * P} depth={22}>
-        <Glow P={P} color="rgba(255, 196, 110, .4)" size={8} />
-        <Sprite rows={LANTERN} pal={lantern} P={P} cls={{ Y: "hw-window" }} style={{ position: "relative" }} />
-      </Prop>
-      <Prop side="right" at="8%" bottom={(G - 10) * P} depth={24}>
-        <Sprite rows={BAMBOO} pal={bamboo} P={P} />
-      </Prop>
-      <Motes seed={27} count={12} top={35} bottom={85} />
+      <Sky stops={[["#e88a5a", 0], ["#f2a866", 25], ["#f8c47e", 50], ["#fcdc9e", 72], ["#ffe8b8", 88], ["#ffd894", 100]]} />
+      <Orb id="au-sun" x="68%" top="22%" size={16} core="#fffbe8" edge="#ffd890" halo="rgba(255, 226, 160, .75)" />
+      <Cloud id="au-c1" x="4%" top="10%" width={38} light="#fff2dc" shade="#f6b68a" drift={90} />
+      <Cloud id="au-c2" kind="small" x="62%" top="6%" width={24} light="#fff2dc" shade="#f2aa7a" drift={70} delay={-30} />
+      <Range id="au-far" pts={[[0, 50], [160, 36], [340, 46], [520, 30], [700, 42], [880, 28], [1000, 38]]}
+        height={30} bottom={32} top="#e6a06a" bottomColor="#d0844e" rim="#ffd2a0" depth={3} opacity={0.9} />
+      <Mist bottom={34} height={8} color="rgba(255, 226, 180, .4)" />
+      <Range id="au-mid" pts={[[0, 40], [220, 26], [440, 38], [660, 24], [860, 34], [1000, 28]]}
+        height={22} bottom={26} top="#f2b24a" bottomColor="#d48a2e" rim="#ffdc8a" depth={7} />
+      <Thing at={30} side="right" bottom={40} h={10} depth={8}><Barn id="au-barn" /></Thing>
+      <Thing at={-3} bottom={34} h={18} depth={9}><RoundTree id="au-t1" /></Thing>
+      <Thing at={10} bottom={36} h={13} depth={9}><RoundTree id="au-t2" hue="red" /></Thing>
+      <Thing at={2} side="right" bottom={34} h={17} depth={9}><RoundTree id="au-t3" hue="gold" /></Thing>
+      <Thing at={36} bottom={34} h={4} depth={9}><Fence id="au-f1" /></Thing>
+      <Range id="au-near" pts={[[0, 30], [260, 20], [520, 28], [780, 18], [1000, 26]]}
+        height={32} bottom={0} top="#f6c25a" bottomColor="#c8862a" rim="#ffe29a" depth={12} />
+      <Thing at={14} bottom={25} h={5} depth={12}><HayBale id="au-h1" /></Thing>
+      <Thing at={20} side="right" bottom={26} h={4} depth={12}><HayBale id="au-h2" /></Thing>
+      <Lights seed={9} count={12} top={30} height={40} color="#fff2c0" size={3} />
     </>
   );
 }
 
-/** Autumn: harvest gold, carried over unchanged. */
-export function Autumn({ P }: { P: number }) {
-  const G = 26;
-  const far = useMemo(() => profile(160, 22, [[7, 2, 0.3], [4, 5, 0.1]]), []);
-  const mid = useMemo(() => profile(128, 16, [[6, 2, 0.1], [3, 5, 0.7]]), []);
-  const near = useMemo(() => profile(96, 8, [[3, 3, 0.3], [2, 6, 0.1]]), []);
-  const red = { h: "#ff8a5c", a: "#d4482a", s: "#962a1e", t: "#4c2e20" };
-  const orange = { h: "#ffc35a", a: "#e3862a", s: "#a8521c", t: "#4c2e20" };
-  const gold = { h: "#ffe58a", a: "#e8b23a", s: "#b0761e", t: "#4c2e20" };
-  const darkRed = { h: "#b8402a", a: "#8a2c22", s: "#5e1c18", t: "#2e1810" };
-  const pumpkin = { g: "#3c6b2a", o: "#e8701a", O: "#b8500e", y: "#e8701a" };
+/* ---------- Panda: a misty bamboo valley among tall green peaks ---------- */
+export function Panda() {
   return (
     <>
-      <Disc P={P} r={16} core="#fff4cc" edge="#ffd480" halo="rgba(255, 220, 140, .7)"
-        style={{ position: "absolute", left: `calc(84% - ${16 * P}px)`, bottom: (G + 30) * P }} depth={2} />
-      <Cloud rows={CLOUD_SMALL} pal={{ h: "#fff0c8", w: "#f7d8a0", s: "#e2a264" }} P={P} top="14%" dur={200} delay={-50} opacity={0.9} />
-      <Cloud rows={STREAK} pal={{ h: "#fde9a6", w: "#f0be6a", s: "#d08868" }} P={P} top="26%" dur={260} delay={-150} opacity={0.8} />
-      <Ridge id="autumn-far" P={P} height={52} heights={far} fill="#b06a72" rim="#e09a7a" bottom={(G + 12) * P} depth={4} />
-      <Haze bottom={(G + 6) * P} height={30 * P} color="var(--haze)" strength={50} />
-      <Ridge id="autumn-mid" P={P} height={40} heights={mid} fill="#7a3e2a" rim="#c06a3a" bottom={(G + 2) * P} depth={9}
-        decos={[{ rows: ROUND_TREE, pal: red, x: 8 }, { rows: ROUND_TREE, pal: gold, x: 22 }, { rows: ROUND_TREE, pal: orange, x: 48 },
-          { rows: ROUND_TREE, pal: red, x: 76 }, { rows: ROUND_TREE, pal: orange, x: 98 }, { rows: ROUND_TREE, pal: gold, x: 110 }]} />
-      <Ridge id="autumn-near" P={P} height={26} heights={near} fill="#4a2618" rim="#8a4a24" bottom={(G - 3) * P} depth={14}
-        decos={[{ rows: ROUND_TREE, pal: darkRed, x: 18 }, { rows: ROUND_TREE, pal: darkRed, x: 64 }]} />
-      <Ground id="autumn-ground" P={P} height={G} base="var(--ground-1)" top="var(--ground-4)" band="var(--ground-3)" line="var(--ground-0)" speck="#c9531f" tuft="#d4622a" />
-      <Prop side="left" at="7%" bottom={(G - 6) * P} depth={22}><Sprite rows={PUMPKIN} pal={pumpkin} P={P} /></Prop>
-      <Motes seed={9} count={14} top={30} bottom={80} />
+      <Sky stops={[["#8ccab8", 0], ["#aad8c6", 28], ["#cce6d6", 52], ["#e6f2e2", 74], ["#f8f6e2", 90], ["#fff2d8", 100]]} />
+      <Orb id="pa-sun" x="20%" top="8%" size={11} core="#fffdf0" edge="#ffeec8" halo="rgba(255, 248, 220, .75)" />
+      <Cloud id="pa-c1" kind="wisp" x="50%" top="14%" width={36} light="#ffffff" shade="#e2f0e8" opacity={0.85} drift={100} />
+      <Range id="pa-far" pts={[[0, 60], [60, 22], [120, 58], [200, 30], [260, 12], [330, 52], [420, 26], [480, 60], [560, 18], [640, 50], [720, 28], [800, 8], [880, 46], [950, 24], [1000, 50]]}
+        height={40} bottom={32} top="#b4d6c6" bottomColor="#d4e8dc" depth={3} opacity={0.9} />
+      <Mist bottom={32} height={14} color="rgba(255, 255, 248, .55)" />
+      <Range id="pa-mid" pts={[[0, 54], [90, 26], [170, 52], [300, 34], [380, 14], [470, 48], [600, 30], [700, 50], [820, 20], [930, 46], [1000, 36]]}
+        height={30} bottom={28} top="#7fb49a" bottomColor="#a8d0b8" rim="#c8e8d4" depth={6} />
+      <Mist bottom={28} height={10} color="rgba(255, 255, 246, .5)" slow />
+      <Thing at={32} side="right" bottom={38} h={8} depth={8}><Pavilion id="pa-pav" /></Thing>
+      <Range id="pa-near" pts={[[0, 32], [240, 22], [500, 30], [760, 20], [1000, 28]]}
+        height={30} bottom={0} top="#7ec46a" bottomColor="#4e8e42" rim="#b8e69a" depth={12} />
+      <Thing at={-2} bottom={10} h={46} depth={13}><Bamboo id="pa-b1" /></Thing>
+      <Thing at={6} bottom={22} h={30} depth={11}><Bamboo id="pa-b2" tone="far" /></Thing>
+      <Thing at={-3} side="right" bottom={12} h={50} depth={13}><Bamboo id="pa-b3" /></Thing>
+      <Thing at={8} side="right" bottom={24} h={28} depth={11}><Bamboo id="pa-b4" tone="far" /></Thing>
+      <Thing at={18} bottom={44} h={7} depth={12} className="s-sway"><Lantern id="pa-l1" /></Thing>
+      <Thing at={20} side="right" bottom={48} h={6} depth={12} className="s-sway alt"><Lantern id="pa-l2" /></Thing>
+      <Lights seed={27} count={10} top={30} height={40} color="#fffbe0" size={3} />
     </>
   );
 }
-

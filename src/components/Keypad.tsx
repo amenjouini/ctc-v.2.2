@@ -63,12 +63,25 @@ export function Keypad({
           </button>
         );
       })}
-      <button type="button" className="btn-wood key-erase" disabled={disabled || !canErase} onClick={onErase}>
-        {t("erase")}
+      {/* On the compact keypad (main themes) these two show only their
+          icon: an × that erases, and a padlock that springs open. */}
+      <button type="button" className="btn-wood key-erase" disabled={disabled || !canErase} onClick={onErase}
+        aria-label={t("erase")} title={t("erase")}>
+        <svg className="key-icon" viewBox="0 0 24 18" aria-hidden="true">
+          <path d="M7 1 H21 Q23 1 23 3 V15 Q23 17 21 17 H7 L1 9 Z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M11 5.5 L18 12.5 M18 5.5 L11 12.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+        <span className="key-label">{t("erase")}</span>
       </button>
-      <button type="button" className="btn key-fire" disabled={!canSubmit} onClick={onSubmit}>
+      <button type="button" className="btn key-fire" disabled={!canSubmit} onClick={onSubmit}
+        aria-label={submitLabel} title={submitLabel}>
         <span className="fire-fill" style={{ "--fill": fill } as CSSProperties} aria-hidden="true" />
-        <span>{submitLabel}</span>
+        <svg className="key-icon" viewBox="0 0 20 22" aria-hidden="true">
+          <path className="shackle" d="M5 10 V6.5 Q5 1.5 10 1.5 Q15 1.5 15 6.5 V10" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          <rect x="2" y="9.5" width="16" height="11.5" rx="3" fill="currentColor" />
+          <circle cx="10" cy="14.6" r="1.8" fill="var(--keyhole, #000)" opacity=".55" />
+        </svg>
+        <span className="key-label">{submitLabel}</span>
       </button>
     </div>
   );

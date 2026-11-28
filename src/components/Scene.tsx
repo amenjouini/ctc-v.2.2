@@ -52,34 +52,23 @@ export function Scene({ theme }: { theme: Theme }) {
 
 /** What drifts down in each place, as a 9x9 pixel sprite. */
 const FALLING: Partial<Record<Theme, JSX.Element>> = {
+  // a maple leaf, warm orange with a darker vein
   autumn: (
     <>
-      <rect x="2" y="1" width="5" height="1" fill="#c9531f" />
-      <rect x="1" y="2" width="7" height="3" fill="#d4622a" />
-      <rect x="2" y="5" width="5" height="1" fill="#b34521" />
-      <rect x="4" y="2" width="1" height="6" fill="#7a3414" />
+      <path d="M4.5 0.6 L5.6 2.6 L7.8 2 L7 4.2 L8.6 5.2 L5.8 5.8 L5 8.4 L4.5 7 L4 8.4 L3.2 5.8 L0.4 5.2 L2 4.2 L1.2 2 L3.4 2.6 Z" fill="#e8742a" />
+      <path d="M4.5 1.6 L4.5 8.4" stroke="#a8401a" strokeWidth=".5" />
     </>
   ),
   // a cherry petal
   sakura: (
     <>
-      <rect x="3" y="1" width="3" height="1" fill="#ffd6e4" />
-      <rect x="2" y="2" width="5" height="3" fill="#ffb0cc" />
-      <rect x="3" y="5" width="3" height="1" fill="#f08ab0" />
-      <rect x="4" y="2" width="1" height="1" fill="#ffffff" />
+      <path d="M4.5 1 Q8 2.5 7 6 Q6 8.4 4.5 7.4 Q3 8.4 2 6 Q1 2.5 4.5 1 Z" fill="#ffb8d0" />
+      <path d="M4.5 2 Q6 3.6 4.5 6" fill="none" stroke="#ffe4ee" strokeWidth=".6" />
     </>
   ),
   // a bamboo leaf
-  panda: (
-    <>
-      <rect x="1" y="3" width="2" height="1" fill="#5aa04a" />
-      <rect x="2" y="2" width="5" height="2" fill="#7ac85a" />
-      <rect x="6" y="1" width="2" height="1" fill="#7ac85a" />
-      <rect x="2" y="4" width="4" height="1" fill="#3e7a36" />
-    </>
-  ),
+  panda: <path d="M0.6 6.8 Q4 1.6 8.6 1.4 Q6.4 6 0.6 6.8 Z" fill="#7ac85a" />,
 };
-
 /** Falling snow / leaves / petals. Two nested elements per particle: the outer drives
  *  the fall path, the inner spins — one element cannot own two transforms. */
 export function Weather({ theme }: { theme: Theme }) {
@@ -114,7 +103,7 @@ export function Weather({ theme }: { theme: Theme }) {
           <span key={b.id} className="leaf"
             style={{ left: `${b.left}vw`, animationDuration: `${b.dur}s`, animationDelay: `${b.delay}s` }}>
             <i style={{ animationDuration: `${b.spin}s` }}>
-              <svg width={b.size} height={b.size} viewBox="0 0 9 9">{FALLING[theme] ?? FALLING.autumn}</svg>
+              <svg className="smooth" width={b.size} height={b.size} viewBox="0 0 9 9">{FALLING[theme] ?? FALLING.autumn}</svg>
             </i>
           </span>
         ),

@@ -9,7 +9,7 @@ import { Celebrate, Modal, NotesPad, QuitButton, RailCards } from "@/components/
 import { Reels } from "@/components/Reels";
 import { useDraft, useGameKeys } from "@/hooks/useDraft";
 import { useSoloGame, REVEALS_PER_DAY } from "@/hooks/useSoloGame";
-import type { Theme } from "@/hooks/useTheme";
+import { floats, type Theme } from "@/hooks/useTheme";
 import { triesText, useLang, useT, verdictText } from "@/i18n";
 import type { SoloTurn } from "@/hooks/useSoloGame";
 
@@ -44,7 +44,9 @@ export function SoloBoard({
   return (
     <main className="shell-stage stage-solo">
       <section className="frame board" aria-label={t("your_board")}>
-        <Critters theme={theme} />
+        {/* the critters' table: the whole board, or on the floating
+            layout the key tray they stand on */}
+        <Critters theme={theme} table={floats(theme) ? ".board-controls" : undefined} />
 
         <div className="board-log">
           <div className="board-head">
