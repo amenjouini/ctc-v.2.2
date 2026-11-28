@@ -7,56 +7,13 @@ import { useAvailableThemes, type Theme } from "@/hooks/useTheme";
 import { report } from "@/telemetry";
 import { useInstall } from "@/pwa";
 import { BarLegend, Modal } from "./Rail";
+import { MAIN_SWATCH } from "@/themes/main/swatches";
 
 /* Each scene as a 12x12 postcard: big flat shapes, no detail. */
+/* Each theme as a postcard: the main pack's are little illustrations
+   (src/themes/main/swatches.tsx), the classic pack's 12x12 pixel art. */
 export const SWATCH: Record<Theme, JSX.Element> = {
-  scary: (
-    <svg viewBox="0 0 12 12">
-      <rect width="12" height="12" fill="#1b0f2c" />
-      <rect y="6" width="12" height="2" fill="#3a2452" />
-      <rect x="7" y="1" width="3" height="3" fill="#eef0d6" />
-      <rect x="1" y="5" width="1" height="4" fill="#0b0612" /><rect x="2" y="4" width="2" height="1" fill="#0b0612" />
-      <rect x="3" y="3" width="2" height="1" fill="#14101c" /><rect x="4" y="2" width="1" height="1" fill="#14101c" />
-      <rect y="8" width="12" height="4" fill="#1e2519" />
-      <rect x="7" y="8" width="1" height="2" fill="#e8e0c8" /><rect x="9" y="7" width="1" height="3" fill="#e8e0c8" />
-      <rect x="7" y="7" width="1" height="1" fill="#ffd25a" /><rect x="9" y="6" width="1" height="1" fill="#ffd25a" />
-    </svg>
-  ),
-  christmas: (
-    <svg viewBox="0 0 12 12">
-      <rect width="12" height="12" fill="#1d2a5a" />
-      <rect x="8" y="1" width="2" height="2" fill="#fff8e0" />
-      <rect y="8" width="12" height="4" fill="#eef4ff" />
-      <rect x="3" y="2" width="1" height="1" fill="#ffe27a" />
-      <rect x="2" y="3" width="3" height="2" fill="#2a7a4a" /><rect x="1" y="5" width="5" height="2" fill="#2a7a4a" /><rect x="0" y="7" width="7" height="1" fill="#2a7a4a" />
-      <rect x="3" y="8" width="1" height="1" fill="#5a3a2a" />
-      <rect x="2" y="4" width="1" height="1" fill="#ff4a4a" /><rect x="4" y="6" width="1" height="1" fill="#5ab4ff" />
-      <rect x="8" y="6" width="3" height="2" fill="#7a4a36" /><rect x="8" y="5" width="3" height="1" fill="#f4f8ff" /><rect x="9" y="6" width="1" height="1" fill="#ffc25a" />
-    </svg>
-  ),
-  sakura: (
-    <svg viewBox="0 0 12 12">
-      <rect width="12" height="12" fill="#bfe0f6" />
-      <rect y="5" width="12" height="3" fill="#ffe6ee" />
-      <rect x="4" y="3" width="4" height="2" fill="#b4a4d6" /><rect x="5" y="2" width="2" height="1" fill="#ffffff" />
-      <rect y="8" width="12" height="4" fill="#8fcf72" />
-      <rect x="0" y="0" width="4" height="3" fill="#ff9ec0" /><rect x="1" y="0" width="2" height="1" fill="#ffd6e4" />
-      <rect x="8" y="7" width="4" height="1" fill="#d8333a" /><rect x="8" y="8" width="1" height="3" fill="#d8333a" /><rect x="11" y="8" width="1" height="3" fill="#d8333a" />
-      <rect x="2" y="9" width="1" height="1" fill="#ffb3cc" /><rect x="5" y="10" width="1" height="1" fill="#ffb3cc" />
-    </svg>
-  ),
-  panda: (
-    <svg viewBox="0 0 12 12">
-      <rect width="12" height="12" fill="#d6ecd8" />
-      <rect x="2" y="1" width="2" height="2" fill="#fffbe8" />
-      <rect y="5" width="12" height="3" fill="#9ec4b0" />
-      <rect y="8" width="12" height="4" fill="#5e9a6a" />
-      <rect x="1" y="2" width="1" height="10" fill="#5aa04a" /><rect x="10" y="3" width="1" height="9" fill="#5aa04a" />
-      <rect x="1" y="6" width="1" height="1" fill="#2e5a2a" /><rect x="10" y="7" width="1" height="1" fill="#2e5a2a" />
-      <rect x="5" y="7" width="3" height="3" fill="#f2f0f7" /><rect x="5" y="6" width="1" height="1" fill="#2b2935" /><rect x="7" y="6" width="1" height="1" fill="#2b2935" />
-      <rect x="5" y="8" width="1" height="1" fill="#2b2935" /><rect x="7" y="8" width="1" height="1" fill="#2b2935" />
-    </svg>
-  ),
+  ...MAIN_SWATCH,
   dusk: (
     <svg viewBox="0 0 12 12">
       <rect width="12" height="12" fill="#2a1a46" />
@@ -90,18 +47,6 @@ export const SWATCH: Record<Theme, JSX.Element> = {
       <rect x="6" y="4" width="1" height="1" fill="#ffffff" />
       <rect x="5" y="5" width="3" height="1" fill="#16564f" /><rect x="4" y="6" width="5" height="2" fill="#16564f" />
       <rect x="2" y="9" width="3" height="1" fill="#93afd6" /><rect x="8" y="10" width="3" height="1" fill="#93afd6" />
-    </svg>
-  ),
-  autumn: (
-    <svg viewBox="0 0 12 12">
-      <rect width="12" height="12" fill="#d28d6c" />
-      <rect y="4" width="12" height="4" fill="#efbc69" />
-      <rect y="8" width="12" height="4" fill="#6b4c2e" />
-      <rect x="6" y="2" width="4" height="4" fill="#c9531f" /><rect x="7" y="1" width="2" height="1" fill="#c9531f" />
-      <rect x="5" y="3" width="1" height="2" fill="#c9531f" /><rect x="10" y="3" width="1" height="2" fill="#c9531f" />
-      <rect x="8" y="2" width="1" height="1" fill="#ffc061" />
-      <rect x="7" y="6" width="2" height="3" fill="#41100f" />
-      <rect x="2" y="5" width="1" height="1" fill="#c9531f" /><rect x="3" y="9" width="1" height="1" fill="#ff8f1f" /><rect x="1" y="10" width="1" height="1" fill="#c9531f" />
     </svg>
   ),
   halloween: (
@@ -150,15 +95,10 @@ function Menu({
           table is always one tap away */}
       <div className="menu-head">
         <p className="eyebrow" id="menu-title">{t("menu")}</p>
-        <button type="button" className="btn-wood menu-close" onClick={onClose}>
-          <svg viewBox="0 0 8 8" aria-hidden="true" shapeRendering="crispEdges">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <g key={i} fill="currentColor">
-                <rect x={i} y={i} width="1" height="1" /><rect x={7 - i} y={i} width="1" height="1" />
-              </g>
-            ))}
+        <button type="button" className="btn-wood menu-close" onClick={onClose} aria-label={t("close")} title={t("close")}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
-          {t("close")}
         </button>
       </div>
       {typeof extra === "function" ? extra(onClose) : extra}
