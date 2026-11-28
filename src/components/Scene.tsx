@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import type { Theme } from "@/hooks/useTheme";
 import { usePixelScale } from "@/scene/kit";
 import { Beach, Dusk, Halloween, Snow } from "@/themes/classic/scenes";
-import { Autumn, Christmas, Panda, Sakura, Scary } from "@/themes/main/scenes";
+import { Autumn, Panda, Sakura, Scary } from "@/themes/main/scenes";
+import { ChristmasPainted } from "@/themes/main/painted";
 
 /* ============================================================
    The scene behind the game: the place for the current theme, drawn
@@ -11,7 +12,7 @@ import { Autumn, Christmas, Panda, Sakura, Scary } from "@/themes/main/scenes";
    ============================================================ */
 
 const PLACES: Record<Theme, (p: { P: number }) => JSX.Element> = {
-  scary: Scary, christmas: Christmas, sakura: Sakura, autumn: Autumn, panda: Panda,
+  scary: Scary, christmas: ChristmasPainted, sakura: Sakura, autumn: Autumn, panda: Panda,
   dusk: Dusk, beach: Beach, snow: Snow, halloween: Halloween,
 };
 
