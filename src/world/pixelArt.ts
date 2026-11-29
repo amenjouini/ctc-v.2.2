@@ -60,11 +60,27 @@ const FALLBACK: Record<AnimState, AnimSpec> = {
   boo: { fps: 1, frames: ["base"] },
 };
 
+/** Movements of critters drawn as painted pictures rather than pixel
+ *  frames (src/themes/main/critters.tsx); their pixel twins have no such
+ *  pictures and show their base instead. */
+const PAINTED_STATES: Partial<Record<PixelKind, Partial<Record<AnimState, AnimSpec>>>> = {
+  santa: {
+    idle: { fps: 1.25, frames: ["base"], bob: [0, 1] },
+    walk: { fps: 5, frames: ["walk", "base"], bob: [0, 1] },
+    wave: { fps: 2.5, frames: ["wave", "base"] },
+    air: { fps: 1, frames: ["jump"] },
+  },
+};
+
 export function framesFor(kind: PixelKind): CritterFrames {
   const own = (frames as Record<string, { images?: Record<string, string[]>; states?: Partial<Record<AnimState, AnimSpec>> }>)[kind];
+  const painted = PAINTED_STATES[kind] ?? {};
+  // the pixel twin shows its base picture for a painted-only pose
+  const stand: Record<string, string[]> = {};
+  for (const spec of Object.values(painted)) for (const f of spec?.frames ?? []) stand[f] = PIXEL_ART[kind].rows;
   return {
-    images: { base: PIXEL_ART[kind].rows, ...(own?.images ?? {}) },
-    states: { ...FALLBACK, ...(own?.states ?? {}) },
+    images: { ...stand, base: PIXEL_ART[kind].rows, ...(own?.images ?? {}) },
+    states: { ...FALLBACK, ...(own?.states ?? {}), ...painted },
   };
 }
 

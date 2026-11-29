@@ -136,31 +136,26 @@ export function ChristmasPainted() {
   return (
     <Painted
       tall={{
-        w: 1080, h: 2280, snowBehind: 2, sky: 30,
-        layers: [
-          { src: `${XMAS}/phone-sky.webp`, depth: 2 },
-          { src: `${XMAS}/phone-far.webp`, depth: 5 },
-          { src: `${XMAS}/phone-middle.webp`, depth: 9 },
-          { src: `${XMAS}/phone-front.webp`, depth: 14 },
-        ],
+        w: 864, h: 1821, sky: 34,
+        layers: [{ src: `${XMAS}/phone.webp`, depth: 6 }],
         glows: [
-          { at: [19.7, 62.6], r: 18, color: warm }, { at: [32.7, 62.6], r: 18, color: warm },
-          { at: [7.6, 56.8], r: 9, color: warm }, { at: [45.4, 59.8], r: 7, color: warm },
+          { at: [11.1, 70.9], r: 16, color: warm }, { at: [30.4, 71.8], r: 18, color: warm },
+          { at: [30.4, 63.9], r: 10, color: warm }, { at: [74.6, 55.7], r: 40, color: "rgba(255, 196, 96, .3)" },
         ],
-        tree: { at: [74.4, 57], w: 34, h: 22 },
-        glints: [{ at: [74.4, 40.6], size: 16 }],
-        smoke: [35.9, 50.2],
+        tree: { at: [82.4, 72.8], w: 22.4, h: 16.2 },
+        glints: [{ at: [82.4, 62.8], size: 12 }],
+        smoke: [17.6, 55.2],
       }}
       wide={{
-        w: 2400, h: 1600, sky: 24,
+        w: 1672, h: 941, sky: 22,
         layers: [{ src: `${XMAS}/wide.webp`, depth: 6 }],
         glows: [
-          { at: [19.75, 72.4], r: 9, color: warm }, { at: [27.75, 72.4], r: 9, color: warm },
-          { at: [12.1, 61], r: 4, color: warm }, { at: [35.4, 70.6], r: 3.5, color: warm },
+          { at: [14.2, 41.4], r: 8, color: warm }, { at: [28, 50], r: 10, color: warm },
+          { at: [53, 40], r: 14, color: "rgba(255, 196, 96, .35)" }, { at: [98, 59.5], r: 7, color: warm },
         ],
-        tree: { at: [75.25, 60.5], w: 20, h: 40 },
-        glints: [{ at: [75.25, 32.4], size: 7 }],
-        smoke: [29.75, 49.5],
+        tree: { at: [76, 57.4], w: 15.5, h: 46.8 },
+        glints: [{ at: [76, 31.9], size: 6 }],
+        smoke: [30.9, 40.4],
       }}
     />
   );

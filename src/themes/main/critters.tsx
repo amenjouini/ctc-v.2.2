@@ -74,35 +74,22 @@ function Fox() {
   );
 }
 
+/** Santa, from the painted character sheet (public/themes/christmas):
+ *  one picture per movement, drawn feet-down in the critter's box and a
+ *  little taller than it, so the painting's detail still reads. */
+const SANTA = "/themes/christmas";
+const SANTA_POSES = ["base", "walk", "wave", "jump"] as const;
+const SANTA_FILE: Record<(typeof SANTA_POSES)[number], string> = { base: "stand", walk: "walk", wave: "wave", jump: "jump" };
 function Santa() {
-  const u = useUid();
   return (
-    <Shell
-      defs={<>
-        <radialGradient id={`${u}r`} cx="35%" cy="25%" r="85%"><stop offset="0" stopColor="#e84a4a" /><stop offset=".6" stopColor="#c21a24" /><stop offset="1" stopColor="#920110" /></radialGradient>
-        <linearGradient id={`${u}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#d8dcea" /></linearGradient>
-        <radialGradient id={`${u}f`} cx="40%" cy="35%"><stop offset="0" stopColor="#ffe0c4" /><stop offset="1" stopColor="#f2b896" /></radialGradient>
-      </>}
-      lids={<g fill="#ffd8bc"><circle cx="15" cy="11.6" r=".9" /><circle cx="18.6" cy="11.6" r=".9" /></g>}>
-      <ellipse cx="13.2" cy="30" rx="2.4" ry="1.3" fill="#1e1a22" /><ellipse cx="20" cy="30" rx="2.4" ry="1.3" fill="#1e1a22" />
-      <ellipse cx="7.8" cy="21" rx="2.2" ry="3.6" fill={`url(#${u}r)`} stroke={INK} strokeWidth=".4" />
-      <ellipse cx="25.2" cy="21" rx="2.2" ry="3.6" fill={`url(#${u}r)`} stroke={INK} strokeWidth=".4" />
-      <circle cx="7.8" cy="24.6" r="1.6" fill="#1C543F" /><circle cx="25.2" cy="24.6" r="1.6" fill="#1C543F" />
-      <ellipse cx="16.5" cy="23" rx="8.4" ry="6.6" fill={`url(#${u}r)`} stroke={INK} strokeWidth=".4" />
-      <rect x="15.4" y="17" width="2.2" height="11.6" fill={`url(#${u}w)`} />
-      <rect x="8.4" y="23.6" width="16.2" height="2.4" rx="1" fill="#1e1a22" />
-      <rect x="15" y="23.2" width="3" height="3.2" rx=".6" fill="none" stroke="#e0b060" strokeWidth=".9" />
-      <circle cx="16.8" cy="12.2" r="4.8" fill={`url(#${u}f)`} />
-      <g fill={`url(#${u}w)`}>
-        <circle cx="12.6" cy="15" r="2.4" /><circle cx="15" cy="17" r="2.6" /><circle cx="18.4" cy="17" r="2.6" /><circle cx="21" cy="15" r="2.4" /><circle cx="16.8" cy="18.6" r="2.4" />
-      </g>
-      <path d="M13.4 14 Q15.2 13 16.8 14 Q18.4 13 20.2 14 Q18.4 15.4 16.8 14.6 Q15.2 15.4 13.4 14 Z" fill="#ffffff" />
-      <circle cx="15" cy="11.6" r=".75" fill="#2b1a14" /><circle cx="18.6" cy="11.6" r=".75" fill="#2b1a14" />
-      <circle cx="16.8" cy="13" r=".9" fill="#ee8a78" />
-      <path d="M11.6 9.6 Q12.4 4 17 3.6 Q22 3 24.4 5.6 Q20.6 5.4 20.8 9.6 Z" fill={`url(#${u}r)`} stroke={INK} strokeWidth=".4" />
-      <rect x="11" y="8.6" width="11.6" height="2.6" rx="1.3" fill={`url(#${u}w)`} />
-      <circle cx="25" cy="5.6" r="1.9" fill={`url(#${u}w)`} />
-    </Shell>
+    <svg className="pixel-art smooth painted" viewBox="0 0 32 32" aria-hidden="true">
+      {SANTA_POSES.map((pose) => (
+        <g key={pose} className="frame" data-img={pose} style={{ display: pose === "base" ? "inline" : "none" }}>
+          <image href={`${SANTA}/santa-${SANTA_FILE[pose]}.webp`} x="-6" y="-11" width="44" height="42" preserveAspectRatio="xMidYMax meet" />
+        </g>
+      ))}
+      <g className="lids" /><g className="outfit" />
+    </svg>
   );
 }
 
@@ -159,54 +146,12 @@ export const SMOOTH_ART: Partial<Record<CritterKind, () => JSX.Element>> = {
 
 /* ---------- Santa's sleigh ride ---------- */
 
-function Reindeer({ x, lead, phase }: { x: number; lead?: boolean; phase: number }) {
-  return (
-    <g transform={`translate(${x} 0)`}>
-      <g className={`s-gallop ${phase ? "alt" : ""}`} stroke="#5a3420" strokeWidth="2" strokeLinecap="round">
-        <path className="leg-a" d="M8 30 L4 40 M20 30 L26 39" /><path className="leg-b" d="M10 30 L12 41 M18 30 L16 41" />
-      </g>
-      <ellipse cx="14" cy="26" rx="11" ry="6" fill="#9a5a32" />
-      <ellipse cx="14" cy="29" rx="7" ry="2.6" fill="#d8a878" />
-      <path d="M22 24 Q26 16 28 12" stroke="#9a5a32" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <ellipse cx="31" cy="11" rx="5" ry="3.4" fill="#9a5a32" />
-      <ellipse cx="34.4" cy="12" rx="2.4" ry="2" fill="#d8a878" />
-      <circle cx="36.6" cy="11.4" r={lead ? 1.9 : 1.2} fill={lead ? "#ff3a3a" : "#3a2014"} style={lead ? { filter: "drop-shadow(0 0 3px #ff4a4a)" } : undefined} />
-      <circle cx="31" cy="10" r=".8" fill="#1a0f0a" />
-      <path d="M28 8 Q26 2 22 1 M27 6 Q24 5 23 3 M31 7 Q32 1 36 0 M32 4 Q35 4 36 3" stroke="#e8d2a8" strokeWidth="1.4" strokeLinecap="round" fill="none" />
-      <path d="M2 24 Q0 22 1 20" stroke="#d8a878" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M17 22 Q20 26 26 22" stroke="#1C543F" strokeWidth="1.6" fill="none" />
-      <circle cx="21.6" cy="25" r="1.1" fill="#e0b060" />
-    </g>
-  );
-}
-
 /** Santa rides across the sky behind his reindeer, waving, and is gone.
  *  He flies behind the game (with the weather), never over the guesses. */
 export function SleighRide({ onDone }: { onDone: () => void }) {
-  const u = useUid();
   return createPortal((
     <div className="s-sleigh" onAnimationEnd={(e) => e.target === e.currentTarget && onDone()} aria-hidden="true">
-      <svg className="smooth" viewBox="0 0 250 64">
-        <defs>
-          <linearGradient id={`${u}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c8202c" /><stop offset="1" stopColor="#920110" /></linearGradient>
-        </defs>
-        <g className="s-trail" fill="#ffe8a8">
-          {[[2, 44, 1.6], [12, 40, 1.2], [20, 46, 1], [8, 50, 0.9], [26, 42, 0.8]].map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}
-        </g>
-        <path d="M70 40 Q110 30 150 26 M70 40 Q120 34 196 20" stroke="#e0b060" strokeWidth=".8" fill="none" opacity=".8" />
-        <g transform="translate(30 10)">
-          <path d="M8 38 Q4 46 14 48 L58 48 Q66 48 68 42" fill="none" stroke="#A8753E" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M10 24 L52 24 Q60 24 60 32 L58 40 L14 40 Q6 40 8 30 Z" fill={`url(#${u}s)`} />
-          <path d="M10 24 L52 24" stroke="#e0b060" strokeWidth="1.6" />
-          <ellipse cx="18" cy="20" rx="8" ry="6" fill="#8a6a3a" />
-          <circle cx="40" cy="16" r="9" fill="#c21a24" />
-          <circle cx="44" cy="8" r="4.5" fill="#ffd8bc" />
-          <g fill="#ffffff"><circle cx="42" cy="12" r="3" /><circle cx="45.5" cy="12.6" r="3" /><circle cx="44" cy="15" r="2.6" /></g>
-          <path d="M39 6 Q42 -1 50 1 Q48 3 49 6 Z" fill="#c21a24" /><rect x="39" y="5" width="11" height="2.4" rx="1.2" fill="#fff" /><circle cx="50.6" cy="1.6" r="1.6" fill="#fff" />
-          <g className="s-wave"><path d="M48 14 L56 4" stroke="#c21a24" strokeWidth="3.4" strokeLinecap="round" /><circle cx="56.6" cy="3.4" r="2" fill="#1C543F" /></g>
-        </g>
-        <Reindeer x={106} phase={1} /><Reindeer x={150} phase={0} /><Reindeer x={194} lead phase={1} />
-      </svg>
+      <img className="s-sleigh-art" src={`${SANTA}/sleigh.webp`} alt="" draggable={false} />
     </div>
   ), document.body);
 }
