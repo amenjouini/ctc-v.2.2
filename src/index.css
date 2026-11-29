@@ -1344,10 +1344,17 @@
 /* the name, big: each letter drops in when the game opens, with the
    thick ink outline, a brass shade under it and a soft glow */
 .masthead.is-hero .masthead-title {
-  justify-self: center; font-size: clamp(30px, calc((100vw - 2 * var(--gutter)) / 9.4), 60px);
-  text-shadow: -4px 0 var(--ink), 4px 0 var(--ink), 0 -4px var(--ink), 0 4px var(--ink),
-    -4px -4px var(--ink), 4px -4px var(--ink), -4px 4px var(--ink), 4px 4px var(--ink),
-    0 8px 0 var(--brass-2), 0 12px 0 var(--ink), 0 0 40px var(--glow);
+  justify-self: center; font-size: clamp(32px, calc((100vw - 2 * var(--gutter)) / 8), 64px); letter-spacing: .03em;
+  text-shadow: -3px 0 var(--ink), 3px 0 var(--ink), 0 -3px var(--ink), 0 3px var(--ink),
+    -2px -2px var(--ink), 2px -2px var(--ink), -2px 2px var(--ink), 2px 2px var(--ink),
+    0 6px 0 var(--brass-2), 0 12px 18px rgba(0, 0, 0, .45);
+}
+/* the same title, smaller, at the top of every other page */
+:root[data-pack="main"] .masthead:not(.is-hero) .masthead-title {
+  letter-spacing: .03em;
+  text-shadow: -2px 0 var(--ink), 2px 0 var(--ink), 0 -2px var(--ink), 0 2px var(--ink),
+    -2px -2px var(--ink), 2px -2px var(--ink), -2px 2px var(--ink), 2px 2px var(--ink),
+    0 4px 0 var(--brass-2), 0 8px 12px rgba(0, 0, 0, .45);
 }
 .masthead.is-hero .masthead-title span[data-world] { display: inline-block; animation: letter-drop 560ms var(--ease-back) both; animation-delay: calc(var(--i, 0) * 38ms); }
 @keyframes letter-drop { from { transform: translateY(-40%) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1576,7 +1583,7 @@ svg.smooth, svg.smooth * { shape-rendering: geometricPrecision; }
 :root[data-pack="main"] .home.frame .inset { background: rgba(0, 0, 0, .2); border: 1px solid var(--glass-line); border-radius: var(--radius); box-shadow: none; }
 
 /* labels float over the scene: a soft dark halo keeps them readable */
-:root[data-pack="main"] :is(.eyebrow, .masthead:not(.is-hero) .masthead-title, .ledger-empty, .board-head .eyebrow) { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 10px rgba(0, 0, 0, .35); }
+:root[data-pack="main"] :is(.eyebrow, .ledger-empty, .board-head .eyebrow) { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 10px rgba(0, 0, 0, .35); }
 :root[data-pack="main"] .eyebrow { color: #fffaf0; }
 
 /* the board itself disappears: only its contents float */
