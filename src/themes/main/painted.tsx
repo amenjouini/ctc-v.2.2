@@ -22,7 +22,7 @@ export interface PaintedArt {
   /** index of the layer that falling snow goes behind (0 = none) */
   snowBehind?: number;
   /** warm lights that breathe: windows, lamps */
-  glows?: { at: Pt; r: number; color: string }[];
+  glows?: { at: Pt; r: number; color: string; flicker?: boolean }[];
   /** a decorated tree: a soft glow and twinkling lights over it */
   tree?: { at: Pt; w: number; h: number };
   /** a star or light that glints */
@@ -111,7 +111,7 @@ function Painting({ art }: { art: PaintedArt }) {
       ))}
       <div className="p-fx">
         {art.glows?.map((g, i) => (
-          <i key={i} className="p-glow" style={{ ...pct(g.at), width: `${g.r}%`, aspectRatio: "1", "--c": g.color, "--d": `${-i * 0.7}s` } as CSSProperties} />
+          <i key={i} className={g.flicker ? "p-glow flicker" : "p-glow"} style={{ ...pct(g.at), width: `${g.r}%`, aspectRatio: "1", "--c": g.color, "--d": `${-i * 0.7}s` } as CSSProperties} />
         ))}
         {art.tree && <TreeLights {...art.tree} seed={11} />}
         {art.glints?.map((g, i) => <i key={i} className="p-glint" style={{ ...pct(g.at), width: `${g.size}%`, aspectRatio: "1" }} />)}
@@ -156,6 +156,42 @@ export function ChristmasPainted() {
         tree: { at: [76, 57.4], w: 15.5, h: 46.8 },
         glints: [{ at: [76, 31.9], size: 6 }],
         smoke: [30.9, 40.4],
+      }}
+    />
+  );
+}
+
+/* ---------- Scary ---------- */
+
+const SCARY = "/themes/scary";
+const win = "rgba(255, 206, 96, .6)";
+const candle = "rgba(255, 190, 90, .5)";
+const moon = "rgba(240, 232, 200, .22)";
+
+export function ScaryPainted() {
+  return (
+    <Painted
+      tall={{
+        w: 864, h: 1548, sky: 14,
+        layers: [{ src: `${SCARY}/phone.webp`, depth: 6 }],
+        glows: [
+          { at: [50, 24], r: 125, color: moon },
+          { at: [41, 35.5], r: 9, color: win }, { at: [67.8, 39.1], r: 8, color: win },
+          { at: [56.2, 44], r: 14, color: win },
+          { at: [26.7, 76.5], r: 20, color: candle, flicker: true }, { at: [42.3, 72], r: 17, color: candle, flicker: true },
+          { at: [64.3, 73], r: 17, color: candle, flicker: true }, { at: [80, 76.5], r: 15, color: candle, flicker: true },
+        ],
+      }}
+      wide={{
+        w: 1680, h: 1127, sky: 14,
+        layers: [{ src: `${SCARY}/wide.webp`, depth: 6 }],
+        glows: [
+          { at: [50, 23], r: 62, color: moon },
+          { at: [44.7, 36.4], r: 4.5, color: win }, { at: [58.4, 41.4], r: 4, color: win },
+          { at: [52.5, 47.7], r: 7, color: win },
+          { at: [33, 80.5], r: 10, color: candle, flicker: true }, { at: [42.8, 73.8], r: 9, color: candle, flicker: true },
+          { at: [60, 76.8], r: 9, color: candle, flicker: true }, { at: [70.3, 82], r: 8, color: candle, flicker: true },
+        ],
       }}
     />
   );

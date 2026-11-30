@@ -1673,6 +1673,9 @@ svg.smooth, svg.smooth * { shape-rendering: geometricPrecision; }
   mix-blend-mode: screen; animation: p-breathe 3.6s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
 .p-glow.tree { --c: rgba(255, 210, 130, .32); animation-duration: 5s; }
 @keyframes p-breathe { from { opacity: .55; } to { opacity: 1; } }
+/* candle light: an uneven, quicker flicker instead of a slow breath */
+.p-glow.flicker { animation: p-flicker 1.9s steps(1, end) infinite; animation-delay: var(--d, 0s); }
+@keyframes p-flicker { 0% { opacity: .8; } 12% { opacity: 1; } 27% { opacity: .7; } 41% { opacity: .95; } 58% { opacity: .75; } 73% { opacity: 1; } 86% { opacity: .85; } }
 .p-bulb { width: 5px; height: 5px; border-radius: 50%; background: #fff2b0;
   box-shadow: 0 0 6px 2px rgba(255, 214, 110, .9), 0 0 14px 4px rgba(255, 190, 80, .45);
   animation: p-blink var(--t, 2s) ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
