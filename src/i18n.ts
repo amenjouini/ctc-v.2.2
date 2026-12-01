@@ -18,6 +18,7 @@ export type Lang = keyof typeof LANGS;
 const en = {
   // front door
   play_solo: "Play solo",
+  credits: "Credits:",
   tagline: "Four digits. One code. Crack it.",
   daily_title: "Daily puzzle",
   cal_label: "No.",
@@ -239,6 +240,7 @@ export type Key = keyof typeof en;
 
 const fr: Record<Key, string> = {
   play_solo: "Jouer en solo",
+  credits: "Crédits :",
   tagline: "Quatre chiffres. Un code. À toi.",
   daily_title: "Défi du jour",
   cal_label: "N°",

@@ -213,7 +213,6 @@ export function Masthead({
   hero?: boolean;
   menuExtra?: MenuExtra;
 }) {
-  const [menu, setMenu] = useState(false);
   const t = useT();
   return (
     <header className={`masthead ${lead ? "stage-lead" : ""} ${hero ? "is-hero" : ""}`}>
@@ -230,7 +229,21 @@ export function Masthead({
         </p>
       )}
       {right && <div className="toolbar">{right}</div>}
-      <button type="button" className="menu-btn" aria-label={t("menu")} aria-haspopup="dialog"
+      {/* the front door keeps its menu inside the card, next to Play solo */}
+      {!hero && <MenuButton theme={theme} setTheme={setTheme} extra={menuExtra} />}
+    </header>
+  );
+}
+
+/** The menu's button, with the menu behind it. */
+export function MenuButton({
+  theme, setTheme, extra, className = "",
+}: { theme: Theme; setTheme: (t: Theme) => void; extra?: MenuExtra; className?: string }) {
+  const [menu, setMenu] = useState(false);
+  const t = useT();
+  return (
+    <>
+      <button type="button" className={`menu-btn ${className}`} aria-label={t("menu")} title={t("menu")} aria-haspopup="dialog"
         data-world="box" data-world-id="menu" onClick={() => setMenu(true)}>
         <svg viewBox="0 0 10 10" aria-hidden="true" shapeRendering="crispEdges">
           <rect x="1" y="1" width="8" height="2" fill="currentColor" />
@@ -238,8 +251,8 @@ export function Masthead({
           <rect x="1" y="7" width="8" height="2" fill="currentColor" />
         </svg>
       </button>
-      <Menu open={menu} onClose={() => setMenu(false)} theme={theme} setTheme={setTheme} extra={menuExtra} />
-    </header>
+      <Menu open={menu} onClose={() => setMenu(false)} theme={theme} setTheme={setTheme} extra={extra} />
+    </>
   );
 }
 

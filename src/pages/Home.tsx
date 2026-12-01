@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ROOM_CODE_LENGTH, isRoomCode, makeRoomCode, normaliseRoom } from "@shared/engine";
 import { NAME_MAX } from "@shared/protocol";
-import { Masthead } from "@/components/Chrome";
+import { Masthead, MenuButton } from "@/components/Chrome";
 import { readName, saveName } from "@/hooks/usePlayerName";
 import type { Theme } from "@/hooks/useTheme";
 import { dailyStatus } from "@/hooks/useDailyGame";
@@ -45,7 +45,10 @@ export function Home({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
               {daily.streak > 0 && <> &middot; {t("streak")} {daily.streak}</>}
             </small>
           </button>
-          <button type="button" className="btn-wood btn-big mt-3 w-full" onClick={() => nav("/solo")}>{t("play_solo")}</button>
+          <div className="home-row mt-3">
+            <button type="button" className="btn-wood btn-big min-w-0 flex-1" onClick={() => nav("/solo")}>{t("play_solo")}</button>
+            <MenuButton theme={theme} setTheme={setTheme} />
+          </div>
 
           <div className="inset mt-4 p-4">
             <p className="eyebrow mb-3">{t("play_friend")}</p>
@@ -67,6 +70,11 @@ export function Home({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
           </div>
         </div>
       </div>
+
+      <footer className="credits">
+        {t("credits")}{" "}
+        <a href="https://amenjouini-prtf.vercel.app/" target="_blank" rel="noopener">Amen Jouini</a>
+      </footer>
     </div>
   );
 }

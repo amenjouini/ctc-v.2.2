@@ -1340,11 +1340,12 @@
 .key-fire > span:last-child { position: relative; }
 
 /* ---------- the front door: the name big and centred ---------- */
-.masthead.is-hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: ". themes" "title title" "tag tag"; gap: 0 12px; }
+/* (its menu lives in the card, next to Play solo, so the name gets the whole top) */
+.masthead.is-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "tag"; gap: 0 12px; }
 /* the name, big: each letter drops in when the game opens, with the
    thick ink outline, a brass shade under it and a soft glow */
 .masthead.is-hero .masthead-title {
-  justify-self: center; font-size: clamp(32px, calc((100vw - 2 * var(--gutter)) / 8), 64px); letter-spacing: .03em;
+  justify-self: center; font-size: clamp(44px, calc((100vw - 2 * var(--gutter)) / 8), 64px); letter-spacing: .03em;
   text-shadow: -3px 0 var(--ink), 3px 0 var(--ink), 0 -3px var(--ink), 0 3px var(--ink),
     -2px -2px var(--ink), 2px -2px var(--ink), -2px 2px var(--ink), 2px 2px var(--ink),
     0 6px 0 var(--brass-2), 0 12px 18px rgba(0, 0, 0, .45);
@@ -1365,16 +1366,59 @@
   font-family: var(--font-ui); font-size: 14px; letter-spacing: .06em; color: var(--paper-4);
   text-shadow: 0 2px 0 var(--ink);
 }
-@media (min-width: 640px) and (min-height: 561px) {
-  .masthead.is-hero { grid-template-areas: "title" "tag" !important; grid-template-columns: minmax(0, 1fr) !important; }
-  .masthead.is-hero > .menu-btn { position: absolute; top: 0; right: 0; }
-}
 @media (orientation: landscape) and (max-height: 560px) {
-  .masthead.is-hero { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title tag themes"; }
+  .masthead.is-hero { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "title tag"; }
   .masthead.is-hero .masthead-title { font-size: 22px; }
   .tagline { margin: 0; }
 }
 .home { width: 100%; max-width: 520px; margin-inline: auto; }
+/* ===== MAIN PAGE: move the title + card down =====
+   Change these numbers. Bigger = lower. 0px = back to the top. */
+:root { --home-drop: 100px; }                                    /* normal phones & computers */
+@media (max-height: 720px) { :root { --home-drop: 26px; } }    /* iPhone 15 in Safari */
+@media (max-height: 600px) { :root { --home-drop: 0px; } }     /* iPhone SE (no room left) */
+.masthead.is-hero { margin-top: var(--home-drop); }
+/* Play solo with the menu button beside it, the same height */
+.home-row { display: flex; gap: 8px; }
+.home-row > .menu-btn { width: 56px; height: auto; flex: none; }
+.home-row > .menu-btn svg { width: 22px; height: 22px; }
+/* who made it, under the card */
+.credits {
+  margin: 10px 0 0; text-align: center; font-family: var(--font-ui); font-size: 12px; letter-spacing: .06em;
+  color: var(--paper-3); text-shadow: 0 1px 0 var(--ink); line-height: 1.4;
+}
+.credits a { color: var(--brass-4); text-decoration: underline; text-underline-offset: 2px; }
+.credits a:hover { color: var(--paper-4); }
+/* on a phone the shell gives its bottom edge to the key tray, so the
+   credits keep their own distance from it (and from the home bar) */
+@media (max-width: 639px) {
+  :root[data-pack="main"] .credits { padding-bottom: max(env(safe-area-inset-bottom), 10px); }
+}
+/* Short phones: tighten the front door so it fits without a scroll. */
+@media (max-height: 720px) {
+  .home.frame { padding: 12px; }
+  .home .inset { margin-top: 12px; padding: 12px; }
+  .home .inset .eyebrow { margin-bottom: 8px; }
+  .shell-scroll:has(> .home) { margin-top: 10px; }
+  .credits { margin-top: 6px; }
+}
+/* The shortest phones (an iPhone SE with Safari's bars): smaller name,
+   slimmer buttons and fields, so the whole front door still fits. */
+@media (max-height: 600px) {
+  .masthead.is-hero .masthead-title { font-size: clamp(28px, calc((100vw - 2 * var(--gutter)) / 9.5), 40px); }
+  .masthead.is-hero .tagline { margin-top: 4px; }
+  .shell-scroll:has(> .home) { margin-top: 6px; }
+  .home.frame { padding: 10px; }
+  .home .daily-hero { padding-block: 9px; gap: 3px; }
+  .home .btn-big { padding-block: 9px; }
+  .home .field { padding-block: 8px; }
+  .home .field-label { margin-bottom: 4px; }
+  .home .inset { margin-top: 8px; padding: 10px; }
+  .home .inset .mb-3 { margin-bottom: 8px; }
+  .home .inset .mb-4 { margin-bottom: 10px; }
+  .home .inset .eyebrow { margin-bottom: 6px; }
+  .credits { margin-top: 4px; }
+}
 
 /* ---------- the result card ---------- */
 .rays {

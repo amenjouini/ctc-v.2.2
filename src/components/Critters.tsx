@@ -4,7 +4,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { useT } from "@/i18n";
 import { CRITTERS_FOR } from "@/hooks/useCritters";
 import { THEME_INFO } from "@shared/themes";
-import { SMOOTH_ART, SleighRide, useSleigh } from "@/themes/main/critters";
+import { SKY_RIDES, SMOOTH_ART, SkyRide, useSleigh } from "@/themes/main/critters";
 import type { Theme } from "@/hooks/useTheme";
 import { TALK_SECONDS, hush, rehome, spawnActor, speak, step, type Actor } from "@/world/actor";
 import { measureWorld } from "@/world/measure";
@@ -403,11 +403,12 @@ export function Critters({ theme, say, onHeard, table: tableSel }: {
 
   const smooth = THEME_INFO[theme].pack === "main";
   const Sprite = spawn ? (smooth && SMOOTH_ART[spawn.kind]) || ART_FOR[spawn.kind] : null;
-  // Christmas: now and then Santa rides across the sky instead
-  const sleigh = useSleigh(theme === "christmas" && critters, onStage);
+  // now and then the theme's ride crosses the sky instead (Santa's sleigh at Christmas)
+  const ride = SKY_RIDES[theme];
+  const sleigh = useSleigh(Boolean(ride) && critters, onStage);
   return (
     <div className="critter-stage" ref={stage} aria-hidden={say ? undefined : "true"}>
-      {sleigh.riding && <SleighRide onDone={sleigh.done} />}
+      {sleigh.riding && ride && <SkyRide src={ride} onDone={sleigh.done} />}
       <span className="thread" ref={threadEl} />
       <div className="actor" ref={actorEl} style={{ visibility: "hidden" }}>
         <div className={`actor-flip gait-${spawn?.kind ?? "owl"}`} ref={flipEl}>

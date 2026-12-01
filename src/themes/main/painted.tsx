@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { rng } from "./kit";
+import { Lights, rng } from "./kit";
+import { Bat } from "./props";
+import { Flyer } from "./scenes";
 
 /* ============================================================
    Painted scenes: a theme drawn as real artwork (public/themes/<id>),
@@ -170,6 +172,7 @@ const moon = "rgba(240, 232, 200, .22)";
 
 export function ScaryPainted() {
   return (
+    <>
     <Painted
       tall={{
         w: 864, h: 1548, sky: 14,
@@ -194,5 +197,11 @@ export function ScaryPainted() {
         ],
       }}
     />
+    {/* live over the painting: a few bats crossing the sky, fireflies over the graves */}
+    <Flyer top="14%" dur={26} delay={-4} w={4}><Bat /></Flyer>
+    <Flyer top="24%" dur={34} delay={-18} w={3}><Bat /></Flyer>
+    <Flyer top="9%" dur={40} delay={-30} w={3.5}><Bat /></Flyer>
+    <Lights seed={13} count={10} top={58} height={30} color="#b8ff7a" />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { CritterKind } from "@/world/sprites";
+import type { Theme } from "@/hooks/useTheme";
 
 /* ============================================================
    The main pack's critters, drawn smooth to match its scenes.
@@ -144,19 +145,24 @@ export const SMOOTH_ART: Partial<Record<CritterKind, () => JSX.Element>> = {
   ghost: Ghost, fox: Fox, santa: Santa, crane: Crane, panda: Panda,
 };
 
-/* ---------- Santa's sleigh ride ---------- */
+/* ---------- rides across the sky ---------- */
 
-/** Santa rides across the sky behind his reindeer, waving, and is gone.
- *  He flies behind the game (with the weather), never over the guesses. */
-export function SleighRide({ onDone }: { onDone: () => void }) {
+/** What crosses the sky now and then, by theme (drawn flying to the right). */
+export const SKY_RIDES: Partial<Record<Theme, string>> = {
+  christmas: `${SANTA}/sleigh.webp`,
+};
+
+/** The ride crosses the sky, waving, and is gone. It flies behind the
+ *  game (with the weather), never over the guesses. */
+export function SkyRide({ src, onDone }: { src: string; onDone: () => void }) {
   return createPortal((
     <div className="s-sleigh" onAnimationEnd={(e) => e.target === e.currentTarget && onDone()} aria-hidden="true">
-      <img className="s-sleigh-art" src={`${SANTA}/sleigh.webp`} alt="" draggable={false} />
+      <img className="s-sleigh-art" src={src} alt="" draggable={false} />
     </div>
   ), document.body);
 }
 
-/** Every so often, when no critter is out, the sleigh crosses the sky. */
+/** Every so often, when no critter is out, the theme's ride crosses the sky. */
 export function useSleigh(active: boolean, busy: boolean) {
   const [riding, setRiding] = useState(false);
   const rides = useRef(0);

@@ -15,7 +15,7 @@ import {
    ============================================================ */
 
 /** Something flying across the sky on a loop. */
-function Flyer({ top, dur, delay, w, children }: { top: string; dur: number; delay: number; w: number; children: ReactNode }) {
+export function Flyer({ top, dur, delay, w, children }: { top: string; dur: number; delay: number; w: number; children: ReactNode }) {
   return (
     <div className="s-flyer" style={{ top, width: `${w}vh`, "--dur": `${dur}s`, "--delay": `${delay}s` } as CSSProperties}>{children}</div>
   );
