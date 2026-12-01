@@ -1375,7 +1375,7 @@
 /* ===== MAIN PAGE: move the title + card down =====
    Change these numbers. Bigger = lower. 0px = back to the top. */
 :root { --home-drop: 100px; }                                    /* normal phones & computers */
-@media (max-height: 720px) { :root { --home-drop: 26px; } }    /* iPhone 15 in Safari */
+@media (max-height: 720px) { :root { --home-drop: 16px; } }    /* iPhone 15 in Safari */
 @media (max-height: 600px) { :root { --home-drop: 0px; } }     /* iPhone SE (no room left) */
 .masthead.is-hero { margin-top: var(--home-drop); }
 /* Play solo with the menu button beside it, the same height */
