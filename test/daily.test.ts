@@ -2,24 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isValidCode } from "../shared/engine";
 import {
-  DAILY_EPOCH, SHARE_ROWS, dailyCode, dailyNumber, dailyStats, dayKey, daysBetween, msUntilNextDay, shareGrid, shareRow,
+  DAILY_EPOCH, SHARE_ROWS, dailyNumber, dailyStats, dayKey, daysBetween, msUntilNextDay, shareGrid, shareRow,
 } from "../shared/daily";
 import { originOf, preview, renderPage } from "../server/page";
-
-test("the daily code is legal and the same every time for a day", () => {
-  for (let i = 0; i < 400; i++) {
-    const d = new Date(2026, 10, 17 + i);
-    const k = dayKey(d);
-    const c = dailyCode(k);
-    assert.ok(isValidCode(c), `${k}: ${c.join("")}`);
-    assert.deepEqual(dailyCode(k), c);
-  }
-});
-
-test("daily codes change from day to day", () => {
-  const codes = new Set(Array.from({ length: 60 }, (_, i) => dailyCode(dayKey(new Date(2027, 0, 1 + i))).join("")));
-  assert.ok(codes.size > 55, `only ${codes.size} different codes in 60 days`);
-});
 
 test("puzzle numbers count from the first day, across months and years", () => {
   assert.equal(dailyNumber(DAILY_EPOCH), 1);
@@ -29,11 +14,10 @@ test("puzzle numbers count from the first day, across months and years", () => {
   assert.equal(daysBetween("2027-02-28", "2027-03-01"), 1);
 });
 
-test("day keys follow the local calendar", () => {
-  assert.equal(dayKey(new Date(2027, 0, 5, 23, 59)), "2027-01-05");
-  assert.equal(dayKey(new Date(2027, 0, 6, 0, 0)), "2027-01-06");
-  const left = msUntilNextDay(new Date(2027, 0, 5, 23, 0, 0));
-  assert.equal(left, 3_600_000);
+test("day keys are UTC, and the next puzzle opens at midnight UTC", () => {
+  assert.equal(dayKey(new Date(Date.UTC(2027, 0, 5, 23, 59))), "2027-01-05");
+  assert.equal(dayKey(new Date(Date.UTC(2027, 0, 6, 0, 0))), "2027-01-06");
+  assert.equal(msUntilNextDay(new Date(Date.UTC(2027, 0, 5, 23, 0, 0))), 3_600_000);
 });
 
 test("shared rows count squares, never positions", () => {

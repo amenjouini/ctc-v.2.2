@@ -2,18 +2,18 @@
  * The daily puzzle: one code per calendar day, the same for every player, so
  * people can compare and share how they did. Pure functions only.
  *
- * The code is worked out from the date, so it needs no server, and anyone
- * who reads this file can compute it. That is fine while results are just
- * shared for fun; a ranked daily leaderboard must score on the server.
+ * The day's code itself is NOT here: the server makes it from a secret
+ * (server/daily.ts) and checks every guess, so it never reaches a browser.
+ * Days are UTC, so the whole world plays the same puzzle at the same time.
  */
-import { CODE_LENGTH, generateCode, type Code, type Verdict } from "./engine";
+import { CODE_LENGTH, type Verdict } from "./engine";
 
 /** Puzzle #1. Never change it: every later number is counted from it. */
 export const DAILY_EPOCH = "2026-11-17";
 
-/** A day as YYYY-MM-DD in the player's own time zone (their midnight). */
+/** A day as YYYY-MM-DD in UTC: one puzzle for the whole world, changing at midnight UTC. */
 export function dayKey(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return d.toISOString().slice(0, 10);
 }
 
 function dayIndex(key: string): number {
@@ -31,36 +31,10 @@ export function daysBetween(a: string, b: string): number {
   return dayIndex(b) - dayIndex(a);
 }
 
-/** FNV-1a: a string to a 32-bit seed. */
-function hash(s: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
-
-/** mulberry32: a small, well-mixed seeded generator. */
-function seeded(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** The day's code. Same day, same code, on every device. */
-export function dailyCode(key: string): Code {
-  return generateCode(seeded(hash(`crack-the-code:daily:${key}`)));
-}
-
-/** Milliseconds until the player's next midnight, when a new puzzle opens. */
+/** Milliseconds until the next midnight UTC, when a new puzzle opens. */
 export function msUntilNextDay(now: Date = new Date()): number {
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return next.getTime() - now.getTime();
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return next - now.getTime();
 }
 
 /** At most this many rows in a shared result; a long hunt ends with "…". */

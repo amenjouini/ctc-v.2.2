@@ -30,6 +30,8 @@
  *   DATA_DIR           where settings are kept (default ./data)
  *   ADMIN_KEY          the admin dashboard's secret, at least 24 characters.
  *                      Unset = no admin at all.
+ *   DAILY_SECRET       the secret the daily codes are made from, at least 24
+ *                      characters. Unset = one is made and kept in DATA_DIR.
  *   CONNECT_SRC        extra socket origins for the page's security policy,
  *                      when the client talks to a server elsewhere
  *                      (e.g. wss://rooms.example.com)
@@ -53,6 +55,7 @@ import { OpenCount, WindowLimit, clientIp } from "./limits";
 import { originOf, renderPage } from "./page";
 import { SettingsStore } from "./settings";
 import { handleAdmin } from "./admin";
+import { DailyService, loadDailySecret } from "./daily";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "0.0.0.0";
@@ -83,6 +86,8 @@ const FAILS_PER_SOCKET = 6;
 const reports = new WindowLimit(20, 10 * 60_000);
 /** wrong admin keys: 5 per address per 15 minutes, then locked out */
 const adminFails = new WindowLimit(5, 15 * 60_000);
+/** daily guesses, per address: a real player needs a handful */
+const dailyGuesses = new WindowLimit(120, 10 * 60_000);
 const HEALTH_KEY = process.env.HEALTH_KEY ?? "";
 /** what a wrong guess at a table code looks like */
 const PROBE_ERRORS: readonly ErrorCode[] = ["no_room", "room_exists", "room_full"];
@@ -403,6 +408,36 @@ function onReport(req: http.IncomingMessage, res: http.ServerResponse) {
 }
 
 const settings = new SettingsStore();
+const daily = new DailyService(loadDailySecret());
+
+/** POST /api/daily  {token?, guess?}: today's board, or one guess on it. */
+function onDaily(req: http.IncomingMessage, res: http.ServerResponse) {
+  const json = (status: number, body: unknown) => {
+    res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(body));
+  };
+  const ip = clientIp(req.headers, req.socket.remoteAddress, TRUST_PROXY);
+  let body = "";
+  let over = false;
+  req.on("data", (c: Buffer) => {
+    body += c;
+    if (body.length > 4096) { over = true; req.destroy(); }
+  });
+  req.on("end", () => {
+    if (over) return;
+    let r: Record<string, unknown>;
+    try {
+      r = JSON.parse(body || "{}");
+    } catch {
+      return json(400, { error: "bad_guess" });
+    }
+    if (r.guess === undefined) return json(200, daily.board(r.token));
+    if (!dailyGuesses.hit(ip, Date.now())) return json(429, { error: "too_many" });
+    const out = daily.guess(r.token, r.guess);
+    if (typeof out === "string") return json(out === "new_day" ? 409 : 400, { error: out });
+    json(200, out);
+  });
+}
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://x");
@@ -426,6 +461,10 @@ const server = http.createServer((req, res) => {
     handleAdmin(req, res, pathname, { settings, key: process.env.ADMIN_KEY, ip, sameOrigin, fails: adminFails })
       .catch(() => { if (!res.headersSent) res.writeHead(500).end(); });
     return;
+  }
+  if (pathname === "/api/daily") {
+    if (req.method !== "POST") return void res.writeHead(405, { Allow: "POST" }).end();
+    return onDaily(req, res);
   }
   if (pathname === "/api/report") {
     if (req.method !== "POST") return void res.writeHead(405, { Allow: "POST" }).end();
@@ -535,6 +574,7 @@ const sweep = setInterval(() => {
   joinFails.sweep(now);
   reports.sweep(now);
   adminFails.sweep(now);
+  dailyGuesses.sweep(now);
   for (const [code, room] of rooms) {
     const expired = R.expiredSeats(room, now, SEAT_GRACE_MS);
     if (expired.length) {

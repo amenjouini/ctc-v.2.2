@@ -19,6 +19,13 @@ function clock(ms: number): string {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
+/** A solve time as m:ss.mmm, counted from the first guess. */
+function stopwatch(ms: number): string {
+  const m = Math.floor(ms / 60000);
+  const sec = Math.floor((ms % 60000) / 1000);
+  return `${m}:${String(sec).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+}
+
 /** Time left until the next puzzle, ticking every second. */
 function useCountdown(): number {
   const [left, setLeft] = useState(() => msUntilNextDay());
@@ -51,6 +58,11 @@ export function Daily({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) 
     const id = window.setTimeout(() => setToast(null), 2600);
     return () => window.clearTimeout(id);
   }, [toast]);
+
+  // A guess that couldn't reach the server: say so, the board is untouched.
+  useEffect(() => {
+    if (game.problem) setToast(t(`daily_${game.problem}`));
+  }, [game.problem, t]);
 
   const tries = triesText(lang, game.turns.length);
   const readout = game.turns.length ? verdictText(lang, game.turns[game.turns.length - 1].verdict) : "";
@@ -99,8 +111,9 @@ export function Daily({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) 
           <h2 className="title result-title mb-3" style={{ fontSize: 24 }} id="daily-title">{t("daily_cracked")}</h2>
           <p className="copy" style={{ color: "var(--paper-4)" }}>{t("code_was", { tries: triesText(lang, game.tries ?? game.turns.length) })}</p>
           <div className="code-reveal my-4">
-            {game.code.map((d, i) => <span key={i} className="digit is-gold" style={{ "--i": i } as React.CSSProperties}>{d}</span>)}
+            {game.code?.map((d, i) => <span key={i} className="digit is-gold" style={{ "--i": i } as React.CSSProperties}>{d}</span>)}
           </div>
+          {game.ms !== null && <p className="eyebrow mb-3">{t("daily_time", { time: stopwatch(game.ms) })}</p>}
           <button type="button" className="btn btn-big w-full" onClick={share} autoFocus>{t("share_result")}</button>
           <StatsPanel stats={game.stats} today={game.tries} />
           <NextPuzzle />
