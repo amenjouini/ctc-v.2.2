@@ -1,3 +1,4 @@
+import { supabase } from "@/lib/supabase";
 import { useCallback, useEffect, useState } from "react";
 import {
   CODE_LENGTH,
@@ -112,6 +113,7 @@ export function useSoloGame() {
 
       if (verdict.exact === CODE_LENGTH) {
         setSolved(true);
+        saveSoloGame(next.map((t) => t.guess.join("")), code.join(""), true);
         if (!revealed && (best === null || next.length < best)) {
           setNewBest(true);
           setBest(next.length);
@@ -141,6 +143,8 @@ export function useSoloGame() {
   }, [revealed, solved]);
 
   const newGame = useCallback(() => {
+    // a game given up (or revealed) still goes in the history
+    if (!solved && turns.length) saveSoloGame(turns.map((t) => t.guess.join("")), code.join(""), false);
     setBudget(readBudget());
     setCode(generateCode());
     setTurns([]);
@@ -148,7 +152,7 @@ export function useSoloGame() {
     setRevealed(false);
     setRuledOut({});
     setNewBest(false);
-  }, []);
+  }, [solved, turns, code]);
 
   const toggleRuledOut = useCallback((d: string) => {
     setRuledOut((prev) => ({ ...prev, [d]: !prev[d] }));
@@ -170,4 +174,17 @@ export function useSoloGame() {
     revealsLeft: REVEALS_PER_DAY - budget.used,
     readout: last ? describe(last.verdict) : "",
   };
+}
+
+/**
+ * A signed-in player's solo games also go to their account, for 2 days, so
+ * they can look back at them on any device. Best effort: offline or a guest,
+ * nothing happens and the game is unaffected.
+ */
+function saveSoloGame(guesses: string[], code: string, solved: boolean) {
+  if (!supabase || !navigator.onLine) return;
+  void supabase.auth.getSession().then(({ data }) => {
+    if (!data.session) return;
+    void supabase!.from("solo_games").insert({ guesses, code, solved });
+  });
 }

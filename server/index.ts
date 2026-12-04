@@ -32,6 +32,10 @@
  *                      Unset = no admin at all.
  *   DAILY_SECRET       the secret the daily codes are made from, at least 24
  *                      characters. Unset = one is made and kept in DATA_DIR.
+ *   SUPABASE_URL       the Supabase project, e.g. https://xxxx.supabase.co
+ *   SUPABASE_SECRET_KEY the project's secret key (sb_secret_...), so the
+ *                      server can check who is signed in and save ranked
+ *                      results. Never in the client. Unset = guests only.
  *   CONNECT_SRC        extra socket origins for the page's security policy,
  *                      when the client talks to a server elsewhere
  *                      (e.g. wss://rooms.example.com)
@@ -56,6 +60,7 @@ import { originOf, renderPage } from "./page";
 import { SettingsStore } from "./settings";
 import { handleAdmin } from "./admin";
 import { DailyService, loadDailySecret } from "./daily";
+import { Accounts } from "./accounts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "0.0.0.0";
@@ -268,7 +273,7 @@ function handle(conn: Conn, raw: string) {
  * Safari does not count ws:/wss: as 'self'). Inline styles are
  * framer-motion's animated style attributes.
  */
-const CONNECT_EXTRA = (process.env.CONNECT_SRC ?? "").split(/[\s,]+/).filter(Boolean);
+const CONNECT_EXTRA = [process.env.SUPABASE_URL ?? "", ...(process.env.CONNECT_SRC ?? "").split(/[\s,]+/)].filter(Boolean);
 function csp(host: string | undefined, https: boolean): string {
   const sockets = host && /^[a-z0-9.:[\]-]+$/i.test(host) ? [`${https ? "wss" : "ws"}://${host}`] : [];
   return [
@@ -409,6 +414,7 @@ function onReport(req: http.IncomingMessage, res: http.ServerResponse) {
 
 const settings = new SettingsStore();
 const daily = new DailyService(loadDailySecret());
+const accounts = new Accounts();
 
 /** POST /api/daily  {token?, guess?}: today's board, or one guess on it. */
 function onDaily(req: http.IncomingMessage, res: http.ServerResponse) {
@@ -436,6 +442,12 @@ function onDaily(req: http.IncomingMessage, res: http.ServerResponse) {
     const out = daily.guess(r.token, r.guess);
     if (typeof out === "string") return json(out === "new_day" ? 409 : 400, { error: out });
     json(200, out);
+    // a solve by a signed-in player goes on their record (the first one each day counts)
+    if (out.solved && out.ms !== null && accounts.enabled) {
+      accounts.userFrom(req.headers.authorization)
+        .then((id) => (id ? accounts.saveDaily(id, out.day, out.turns.length, out.ms!) : undefined))
+        .catch((e) => console.error(`[crack-the-code] daily save failed: ${e}`));
+    }
   });
 }
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CODE_LENGTH, isValidCode, type Code, type Verdict } from "@shared/engine";
 import { dailyNumber, dailyStats, dayKey } from "@shared/daily";
 import type { SoloTurn } from "./useSoloGame";
+import { accessToken } from "@/lib/supabase";
 
 const KEY = "ctc.daily";
 
@@ -43,9 +44,10 @@ function write(s: Stored) {
 }
 
 async function call(body: { token?: string; guess?: string }): Promise<Reply | { error: string }> {
+  const auth = await accessToken();
   const res = await fetch("/api/daily", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
     body: JSON.stringify(body),
   });
   return res.json();

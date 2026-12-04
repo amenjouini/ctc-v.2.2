@@ -6,6 +6,7 @@ import { LANGS, useT, type Key, type Lang } from "@/i18n";
 import { useAvailableThemes, type Theme } from "@/hooks/useTheme";
 import { report } from "@/telemetry";
 import { useInstall } from "@/pwa";
+import { useAccount } from "@/hooks/useAccount";
 import { BarLegend, Modal } from "./Rail";
 import { MAIN_SWATCH } from "@/themes/main/swatches";
 
@@ -84,6 +85,32 @@ export function ThemePicker({ theme, setTheme }: { theme: Theme; setTheme: (t: T
  * the scene, settings. `extra` is whatever the current page wants to add
  * (the solo board puts its notes here on a phone).
  */
+/** Sign in to get ranked; guests play exactly as before. */
+function AccountSection() {
+  const acc = useAccount();
+  const t = useT();
+  if (!acc.enabled || acc.loading) return null;
+  return (
+    <section className="menu-section">
+      <p className="eyebrow mb-3">{t("account")}</p>
+      {acc.userId ? (
+        <>
+          <p className="copy mb-3" style={{ fontSize: 15 }}>{t("signed_in_as", { name: acc.name ?? "…" })}</p>
+          <button type="button" className="btn-quiet w-full" onClick={acc.signOut}>{t("sign_out")}</button>
+        </>
+      ) : (
+        <>
+          <p className="copy muted mb-3" style={{ fontSize: 14 }}>{t("account_why")}</p>
+          <div className="grid gap-2.5">
+            <button type="button" className="btn-wood w-full" onClick={() => acc.signIn("google")}>{t("sign_google")}</button>
+            <button type="button" className="btn-wood w-full" onClick={() => acc.signIn("facebook")}>{t("sign_facebook")}</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Menu({
   open, onClose, theme, setTheme, extra,
 }: { open: boolean; onClose: () => void; theme: Theme; setTheme: (t: Theme) => void; extra?: MenuExtra }) {
@@ -102,6 +129,7 @@ function Menu({
         </button>
       </div>
       {typeof extra === "function" ? extra(onClose) : extra}
+      <AccountSection />
       <section className="menu-section">
         <p className="eyebrow mb-3">{t("how_to_play")}</p>
         <p className="copy mb-3" style={{ fontSize: 15 }}>

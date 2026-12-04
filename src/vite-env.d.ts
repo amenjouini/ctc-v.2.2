@@ -11,6 +11,9 @@ interface ImportMetaEnv {
   readonly VITE_VERSION?: string;
   /** how players reach the operator, shown on the privacy and terms pages */
   readonly VITE_CONTACT_EMAIL?: string;
+  /** Supabase project URL and publishable key: accounts on (src/lib/supabase.ts) */
+  readonly VITE_SUPABASE_URL?: string;
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
 interface ImportMeta {
